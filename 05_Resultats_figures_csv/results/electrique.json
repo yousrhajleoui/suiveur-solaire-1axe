@@ -1,0 +1,21 @@
+{
+ "V_10lux": 0.951417004048583,
+ "V_100lux": 2.7040945168080497,
+ "V_1000lux": 4.275670223455451,
+ "V_obscurite": 0.023390066686573105,
+ "LSB_mV": 4.887585532746823,
+ "P_LDR_max_mW": 1.3297872340425532,
+ "P_LDR_limite_mW": 100.0,
+ "I_pont_max_mA": 1.0290467700303436,
+ "courant_servo_blocage_A": 0.65,
+ "alim_servo_dimensionnee_A": 1.0,
+ "marge_alim_servo": 1.5384615384615383,
+ "alim_logique_dimensionnee_A": 0.5,
+ "marge_alim_logique": 9.615384615384615,
+ "C_decouplage_min_uF": 325.00000000000006,
+ "C_choisi_uF": 1000.0,
+ "marge_C": 3.076923076923076,
+ "t_rep_us": 100.0,
+ "R_serie_PWM_ohm": 220,
+ "dV_rel_pm10pct": 0.0644932580935739
+}

@@ -1,0 +1,20 @@
+{
+ "H": 75.0,
+ "alpha_butee_basse": 4.949999999999957,
+ "alpha_butee_haute": 175.00000000000296,
+ "contact_butee_basse": 18.000000000004093,
+ "contact_butee_haute": 161.9499999999959,
+ "butees_logicielles": [
+  20.0,
+  160.0
+ ],
+ "butees_mecaniques": [
+  18.0,
+  162.0
+ ],
+ "jeu_min_mm": 0.4999995231628418,
+ "z_min_mobile_mm": 50.487551739968254,
+ "collision": false,
+ "couple_balourd_Nm": 0.003924,
+ "couple_servo_Nm": 0.17658000000000001
+}
