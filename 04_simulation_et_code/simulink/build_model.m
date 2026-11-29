@@ -26,8 +26,8 @@ blk(mdl, 'LDR droite', 'simulink/User-Defined Functions/Fcn', [250 170 400 200],
 chan = {'g', 90; 'd', 170};
 for k = 1:2
     c = chan{k,1}; y = chan{k,2};
-    blk(mdl, ['Bruit ' c], 'simulink/Sources/Band-Limited White Noise', [420 y-50 450 y-30], ...
-        'Cov','noise_pow', 'Ts','Ts', 'seed','[1234]');
+    blk(mdl, ['Bruit ' c], 'simulink/Sources/Random Number', [420 y-50 450 y-30], ...
+        'Mean','0', 'Variance','noise_pow', 'Seed','1234', 'SampleTime','Ts');
     blk(mdl, ['Somme bruit ' c], 'simulink/Math Operations/Sum', [470 y-5 495 y+20], 'Inputs','++');
     blk(mdl, ['ZOH ' c], 'simulink/Discrete/Zero-Order Hold', [515 y-5 545 y+20], 'SampleTime','Ts');
     blk(mdl, ['Echelle ' c], 'simulink/Math Operations/Gain', [565 y-5 595 y+20], 'Gain','1/L_fs');

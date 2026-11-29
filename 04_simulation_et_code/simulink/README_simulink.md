@@ -1,3 +1,5 @@
+> **`suiveur_solaire.slx`** (modèle graphique) est fourni ; il a été généré par `make_slx.py` sans MATLAB et n'a pas été ouvert dans Simulink. Si MATLAB le refuse, `build_model` le recrée.
+
 # Modèle Simulink du suiveur solaire (phase 5)
 
 > **Statut honnête.** Ces fichiers ont été écrits sans accès à MATLAB. Le script `build_model.m`

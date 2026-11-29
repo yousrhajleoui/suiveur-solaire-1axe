@@ -13,6 +13,8 @@ python3 04_simulation_et_code/src/gantt.py
 python3 04_simulation_et_code/src/export_tex.py
 python3 04_simulation_et_code/src/export_tex_val.py
 python3 08_CAO_schema_prefabrication/cad/make_video.py
+python3 08_CAO_schema_prefabrication/cad/export_3d.py
+python3 04_simulation_et_code/simulink/make_slx.py
 python3 09_presentation_et_video/make_slides.py
 python3 -m pytest -q 04_simulation_et_code/tests
 # figures -> projet Overleaf
