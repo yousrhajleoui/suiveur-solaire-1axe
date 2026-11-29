@@ -1,4 +1,4 @@
-# Sujet 14 : Suiveur solaire automatique à un axe — ENET'Com 1GII, groupe 1
+# Sujet: Suiveur solaire automatique à un axe — ENET'Com 1GII, groupe 1
 
 Yousr HAJLEOUI, Rabeb LTAIF — encadrante : Ferdaws MASMOUDI.
 Deux LDR séparées par une cloison, servo SG90, loi P incrémentale (KP = 2°, Ts = 0,05 s).
@@ -31,10 +31,3 @@ Compilation : `cd 06_Rapport_Overleaf/overleaf_project && pdflatex 03_Rapport_fi
 - échelon de 20° : t5 % = 0,93 s, dépassement 2,2 %, erreur finale 0,26° ;
 - E4 : 200 tirages Monte-Carlo (±20 % de τs, δw, L0) tous conformes ;
 - CAO : aucune collision de 18° à 162°, jeu minimal 0,5 mm.
-
-## Ce qui reste à faire par le groupe
-1. **Simulink** : ouvrir `04_simulation_et_code/simulink/suiveur_solaire.slx` dans MATLAB (le `.slx` a été généré par programme, **sans MATLAB, donc non testé à l'ouverture**). S'il ne s'ouvre pas : `cd 04_simulation_et_code/simulink; params; build_model` le reconstruit. Puis `run_tests`, et compléter le paragraphe rouge de la section 5.1 du rapport (écart Simulink/Python + capture d'écran).
-2. **FreeCAD / Blender** : macro et script dans `08_.../cad/out/` non testés.
-3. **Zotero** : lire les articles, compléter les champs manquants (Racharla, pages de Lee, DOI de Mousazadeh).
-4. **BOM** : prix estimés ; rouvrir les fiches techniques (Arduino Nano non ouvert).
-5. Créer le dépôt GitHub privé, le tableau GitHub Projects (à partir du CSV), le tag final ; préparer la démonstration orale individuelle.
