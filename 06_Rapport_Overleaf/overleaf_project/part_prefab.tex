@@ -1,0 +1,122 @@
+% Partie commune : préfabrication virtuelle (rapport final et dossier de préfabrication)
+\newcommand{\figElec}{%
+\begin{tikzpicture}[>=Stealth,font=\scriptsize,
+  b/.style={draw=accent,rounded corners=2pt,fill=hl,minimum height=0.9cm,minimum width=2.3cm,align=center},
+  p/.style={draw=orange!70!black,rounded corners=2pt,fill=yellow!20,minimum height=0.8cm,minimum width=1.8cm,align=center},
+  s/.style={draw=green!40!black,rounded corners=2pt,fill=green!10,minimum height=0.9cm,minimum width=2.3cm,align=center}]
+  \node[b] (ps1) at (0,3.2) {Alim. 5\,V / 2\,A\\(servo)};
+  \node[p] (d1) at (2.9,3.2) {D1 1N5819\\polarité};
+  \node[p] (f1) at (5.1,3.2) {F1 PTC\\1,1\,A};
+  \node[s] (m1) at (7.7,3.2) {M1 servo SG90\\4,8--6\,V};
+  \node[p] (c3) at (5.4,1.75) {C3 1000\,\textmu F};
+  \node[b] (usb) at (0,0.4) {USB 5\,V\\(logique)};
+  \node[b,minimum width=3cm,minimum height=1.5cm] (u1) at (3.9,0.4) {U1 Arduino Nano\\CAN 10 bits, PWM D9};
+  \node[p] (r3) at (7.7,0.4) {R3 220\,$\Omega$};
+  \node[s] (l1) at (0.6,-2.0) {LDR gauche\\R1 4,7\,k$\Omega$, C1 100\,nF};
+  \node[s] (l2) at (3.9,-2.0) {LDR droite\\R2 4,7\,k$\Omega$, C2 100\,nF};
+  \node[s] (rv) at (7.2,-2.0) {RV1 10\,k$\Omega$\\(facultatif)};
+  \draw[->,red!70!black,thick] (ps1)--(d1); \draw[->,red!70!black,thick] (d1)--(f1); \draw[->,red!70!black,thick] (f1)--node[below,font=\tiny]{+5\,V servo}(m1);
+  \draw[red!70!black,thick] (c3.east)--(7.0,1.75)--(m1.south west);
+  \draw[->,red!70!black,thick] (usb)--node[below,font=\tiny]{+5\,V logique}(u1);
+  \draw[->] (l1)--node[left]{A0}(u1.south west); \draw[->] (l2)--node[left]{A1}(u1.south); \draw[->] (rv)--node[right]{A2}(u1.south east);
+  \draw[->] (u1)--node[above]{D9}(r3); \draw[->] (r3)--node[right,font=\tiny]{PWM}(m1);
+  \draw[gray,dashed] (0,-0.5)--(0,-3.0)--(8.6,-3.0)--(8.6,3.2)--(m1.east);
+  \node[gray,anchor=north] at (4.3,-3.0) {masse commune (un seul point de liaison)};
+\end{tikzpicture}}
+
+\subsection{Principe de conception}
+La conception virtuelle prépare la fabrication sur documents : aucun prototype physique n'est construit. Le panneau (plaque de $100\times70\times4$\,mm,
+masse supposée $\le80$\,g) tourne autour d'un axe horizontal placé à $H=75$\,mm au-dessus du socle. Le servomoteur SG90 entraîne l'axe d'un côté (palonnier fixé au bloc
+d'extrémité) ; de l'autre côté, un axe passif de $\varnothing6$\,mm tourne dans une bague en bronze. Deux LDR, séparées par une cloison de $25$\,mm de haut,
+sont fixées sur la face du panneau. La géométrie est décrite par un modèle paramétrique unique (\texttt{cad/model.py}) dont sortent les plans, les rendus, le contrôle de collision,
+la vidéo, un fichier OBJ, une macro FreeCAD et un script Blender : il n'y a donc pas deux versions du dessin qui pourraient diverger.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{fig20_cao_ensemble}
+\caption{Vue d'ensemble du suiveur pour $\theta=20\dg$, $90\dg$ et $160\dg$ (rendu du modèle paramétrique).}\label{fig:cao}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=0.68\linewidth]{fig21_vue_eclatee}
+\caption{Vue éclatée numérotée (les numéros renvoient au tableau des pièces, tableau~\ref{tab:pieces}).}\label{fig:ecl}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{fig22_plans_cotes}
+\caption{Plans cotés (face, côté, dessus) à $\theta=90\dg$ : socle $100\times150$\,mm, hauteur d'axe $H=75$\,mm, panneau $100\times70$\,mm, cloison de $25$\,mm.}\label{fig:plans}\end{figure}
+
+\begin{table}[H]\centering\scriptsize
+\begin{tabular}{@{}clll@{}}
+\toprule
+N$^\circ$ & Pièce & Dimensions (mm) & Matériau / référence \\
+\midrule
+1 & Socle & $100\times150\times6$ & aluminium \\
+2, 3 & Montants (+y, $-$y) & $56\times8\times105$ & aluminium plié ou PLA \\
+4 & Servo SG90 & $22{,}5\times22{,}7\times12{,}2$ & TowerPro SG90 \\
+5 & Bague (palier) & $\varnothing10\times8$ (alésage 6) & bronze fritté \\
+6, 7 & Butées basse et haute & $\varnothing4\times6$ & goujons acier \\
+8 & Panneau & $100\times70\times4$ & plaque ou cellule, $\le80$\,g \\
+9, 10 & Blocs d'extrémité & $12\times4\times13$ & aluminium ou PLA \\
+11 & Cloison & $3\times40\times25$ & PLA noir mat \\
+12, 13 & LDR droite / gauche & $\varnothing5{,}2\times3$ & GL5528 \\
+14 & Palonnier & $\varnothing20\times1{,}5$ & palonnier SG90 \\
+15 & Axe passif & $\varnothing6\times16$ (h6) & acier \\
+16 & Patte de butée & $4\times2\times20$ & acier 2 mm \\
+\bottomrule
+\end{tabular}
+\caption{Nomenclature mécanique (fichier \texttt{cad/out/pieces\_mecaniques.csv}).}\label{tab:pieces}
+\end{table}
+
+\subsection{Plage de rotation, butées et contrôle de collision}
+La consigne est saturée logiciellement à $[20\dg,160\dg]$. Les butées mécaniques sont volontairement placées $2\dg$ plus loin ($18\dg$ et $162\dg$) : en fonctionnement normal le servo n'arrive
+jamais contre une butée, et celle-ci ne sert qu'en cas de défaut logiciel. Une patte d'acier fixée à l'axe passif vient toucher deux goujons de $\varnothing4$\,mm vissés sur le montant ;
+leurs angles de montage ($\alphaBasse\dg$ et $\alphaHaute\dg$ sur le cercle de rayon $20$\,mm) sont calculés par dichotomie pour que le contact ait lieu à $18{,}0\dg$ et $162\dg$.
+
+Le contrôle de collision (\texttt{cad/check\_collision.py}) teste, tous les $0{,}5\dg$ de $18\dg$ à $162\dg$, l'intersection des boîtes englobantes des pièces mobiles avec celles des pièces fixes
+(théorème de l'axe séparateur). Il n'y a \textbf{aucune interférence} et le jeu minimal vaut $\jeuMin$\,mm (limité par les $0{,}5$\,mm laissés volontairement entre la patte de butée
+et le montant) ; le point le plus bas du panneau reste à $\zMinMobile$\,mm au-dessus du socle. Les cylindres sont remplacés par leur boîte englobante, ce qui rend le test prudent. Les contacts voulus
+(axe dans son palier, patte sur les goujons) sont exclus du test ; le contact patte-goujon est vérifié séparément par la recherche des angles de butée.
+
+\paragraph{Couple.} Pour un panneau de $80$\,g dont le centre de gravité est décalé de $5$\,mm de l'axe, le couple de balourd vaut $\coupleBalourd$\,mN\,m, à comparer aux
+$\coupleServo$\,mN\,m du SG90 (couple de blocage de $1{,}8$\,kgf\,cm d'après la fiche) : marge d'environ $\margeCouple$. Le vent et les frottements ne sont pas modélisés (hypothèse déjà signalée en phase 3).
+
+\subsection{Schéma électrique et protections}
+\begin{figure}[H]\centering\resizebox{0.92\linewidth}{!}{\figElec}
+\caption{Architecture électrique (source modifiable : \texttt{electronics/schema\_electrique.drawio}, ouvrable dans diagrams.net). Le servo a sa propre alimentation ; les deux masses ne sont reliées qu'en un point.}\label{fig:elec}\end{figure}
+
+Les deux LDR sont câblées chacune dans un pont diviseur avec une résistance fixe $R_f=4{,}7$\,k$\Omega$ alimenté par le 5\,V logique de la carte : la mesure est ainsi ratiométrique par rapport à la référence du CAN
+(10 bits, résolution $\lsbmV$\,mV). Avec la loi de puissance de la fiche (hypothèse : $R_{10\,\mathrm{lux}}\simeq20$\,k$\Omega$, $\gamma=0{,}7$), la tension vaut $\vDixLux$\,V à $10$\,lux,
+$\vCentLux$\,V à $100$\,lux et $\vMilleLux$\,V à $1000$\,lux (figure~\ref{fig:div}), c'est-à-dire sans saturation sur trois décades. La puissance maximale dissipée dans une LDR est de $\pLdrMax$\,mW, très inférieure aux $100$\,mW de la fiche.
+Le pont n'est pas linéaire en éclairement : il conserve le signe de l'erreur et son zéro (éclairements égaux), mais modifie la pente $g$ ; cet effet est couvert par l'essai E4 (variation de $\delta_w$ et de $L_0$ de $\pm20\,\%$).
+
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{fig23_diviseur_ldr}
+\caption{Tension en sortie du pont diviseur et résistance de la LDR en fonction de l'éclairement.}\label{fig:div}\end{figure}
+
+\paragraph{Protections identifiées.} (i) diode Schottky D1 contre l'inversion de polarité de l'alimentation du servo ; (ii) fusible réarmable PTC de $1{,}1$\,A (le courant de blocage du SG90 est d'environ $650$\,mA) ;
+(iii) condensateur de découplage C3 de $1000$\,\textmu F : pour accepter une chute de $0{,}2$\,V pendant $100$\,\textmu s (hypothèse sur le temps de réponse de l'alimentation) avec un appel de $650$\,mA, il faut au moins $\cMinUF$\,\textmu F ;
+(iv) résistance série de $220$\,$\Omega$ sur le signal PWM ; (v) condensateurs de $100$\,nF sur les entrées analogiques ; (vi) alimentations séparées (servo : 5\,V/2\,A, marge $1{,}5$ ; logique : USB) avec masse commune en un point.
+
+\subsection{Nomenclature (BOM)}
+La nomenclature complète (22 lignes, avec tensions, interfaces, prix et liens vers les fiches) est dans \texttt{electronics/BOM.xlsx} et reproduite dans le dossier de préfabrication.
+Les composants principaux sont résumés ci-dessous. \textbf{Les prix sont des estimations non vérifiées auprès d'un fournisseur} (total indicatif d'environ 37\,\texteuro{}).
+\begin{table}[H]\centering\scriptsize
+\begin{tabular}{@{}llccl@{}}
+\toprule
+Réf. & Désignation & Qté & Tension & Fonction \\
+\midrule
+M1 & Servo SG90 & 1 & 4,8--6\,V & actionneur \\
+R\_LDR1,2 & Photorésistance GL5528 & 2 & 5\,V (pont) & capteurs différentiels \\
+U1 & Arduino Nano (ATmega328P) & 1 & 5\,V & calcul, CAN 10 bits, PWM \\
+R1, R2 & 4,7\,k$\Omega$ 1\,\% & 2 & -- & pont diviseur \\
+C3 / F1 / D1 & 1000\,\textmu F / PTC 1,1\,A / 1N5819 & 3 & 16\,V / 6\,V / 40\,V & découplage et protections \\
+PS1 / PS2 & Alim. 5\,V 2\,A / USB & 2 & 5\,V & servo / logique \\
+\bottomrule
+\end{tabular}
+\caption{Extrait de la BOM électrique (fiches : \citealp{sg90datasheet,gl5528datasheet,nano_datasheet}).}
+\end{table}
+
+\subsection{Assemblage, points critiques et essais de réception}
+\paragraph{Ordre de montage.} (1) fixer les montants sur le socle ; (2) monter la bague bronze dans le montant $-y$ et le servo (corps décalé de $5{,}35$\,mm pour aligner l'arbre sur l'axe) sur le montant $+y$ ;
+(3) assembler le panneau avec ses blocs d'extrémité, la cloison et les LDR ; (4) engager l'axe passif dans la bague puis fixer le palonnier sur le servo en position $90\dg$ ;
+(5) visser les goujons de butée aux angles calculés et la patte sur l'axe ; (6) câbler selon la netlist \texttt{electronics/netlist.csv} ; (7) contrôler à la main la plage de rotation avant la mise sous tension.
+\paragraph{Tolérances simples.} axe $\varnothing6$\,h6 dans alésage $\varnothing6$\,H8 (jeu fonctionnel faible) ; parallélisme des montants à $0{,}2$\,mm ; position angulaire des goujons à $\pm0{,}5\dg$ (donc butée mécanique entre $17{,}5\dg$ et $18{,}5\dg$, toujours en dehors de la plage logicielle).
+\paragraph{Points critiques de sécurité.} courant de blocage du servo (fusible PTC) ; alimentation du servo jamais prise sur la carte ; mise sous tension avec le panneau à $90\dg$ ; angle des butées contrôlé avant le premier essai ;
+cloison opaque et mate pour éviter les reflets entre LDR ; fixation des LDR sans contrainte sur les pattes.
+\paragraph{Essais de réception (virtuels, à reproduire sur le banc éventuel).} T1 (trois directions : erreur $\le5\dg$), T2 (échelon de $20\dg$ en $\le5$\,s), T3 (consigne hors plage : butées respectées), T4 (variation d'intensité),
+contrôle à vide de la plage de rotation, test de défaut d'une LDR (détection par chute de $L_g+L_d$, section de validation).
+\paragraph{Risques identifiés.} dérive de sensibilité des LDR (couverte par l'essai original) ; panneau plus lourd que prévu (couple) ; vibration du servo autour du point d'équilibre (zone morte) ; défaut d'une LDR (mode sûr proposé).

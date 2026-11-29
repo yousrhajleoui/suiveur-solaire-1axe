@@ -1,0 +1,69 @@
+\subsection{Méthode}
+Chaque source est cherchée sur Google Scholar ou sur le site du fabricant, ajoutée à Zotero (auteur, date, titre, DOI/lien), exportée dans
+\texttt{references.bib}, puis citée dans le rapport. Les articles ci-dessous ont été retenus pour classer les familles de suiveurs, justifier le choix d'un suiveur
+à un axe en boucle fermée et fournir les données des composants.
+
+\subsection{Sources retenues}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{4.2cm}p{4.3cm}p{6.7cm}@{}}
+\toprule
+\textbf{Source} & \textbf{Type} & \textbf{Usage dans le projet} \\
+\midrule
+Mousazadeh et al. \citeyearpar{mousazadeh2009} & Revue, \emph{Renew. Sustain. Energy Rev.} & Principe et classification des méthodes de suivi \\
+Lee et al. \citeyearpar{lee2009} & Revue, \emph{Sensors} & Suiveurs actifs/passifs, un/deux axes, capteurs \\
+Racharla et Rajan \citeyearpar{racharla2017} & Revue, \emph{Int. J. Sustain. Eng.} & État de l'art plus récent des suiveurs \\
+Kalogirou \citeyearpar{kalogirou1996} & Article, \emph{Solar Energy} & Conception d'un suiveur à un axe \\
+Duffie et Beckman \citeyearpar{duffie2013} & Ouvrage & Géométrie solaire, angle d'incidence \\
+Åström et Murray \citeyearpar{astrom2008} ; Ogata \citeyearpar{ogata2010} & Ouvrages d'automatique & Modèles d'ordre 1/2, erreurs, réponses temporelles \\
+Åström et Hägglund \citeyearpar{astrom2006} & Ouvrage & Saturation et anti-emballement de l'intégrateur \\
+Fiches SG90 \citep{sg90datasheet}, GL5528 \citep{gl5528datasheet} & Notices de composants & Paramètres du servo et des LDR \\
+\bottomrule
+\end{tabular}
+\caption{Sources sélectionnées (métadonnées vérifiées en ligne le 12/11/2026).}
+\end{table}
+
+\subsection{Comparaison de solutions}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{@{}p{3.0cm}p{4.0cm}p{4.2cm}p{4.0cm}@{}}
+\toprule
+\textbf{Solution} & \textbf{Principe} & \textbf{Avantages} & \textbf{Limites} \\
+\midrule
+Boucle ouverte programmée & Angle calculé à partir de la date, de l'heure et du lieu & Pas de capteur de lumière ; fonctionne par temps couvert & Dérive d'horloge, calibration du lieu et de l'axe, pas de correction d'erreur de montage \\
+Boucle fermée à LDR différentielles & Comparer deux éclairements et corriger l'orientation & Peu coûteux, corrige les erreurs de montage, simple à expliquer & LDR non linéaires et vieillissantes ; sensible à l'intensité et à la lumière diffuse \\
+Hybride & Position calculée + correction optique fine & Robuste aux nuages et précis & Plus complexe ; hors périmètre d'un mini-projet \\
+Un axe / deux axes & Une ou deux rotations & Un axe : mécanique et commande simples & Un axe : suivi incomplet (azimut ou hauteur seulement) \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison pédagogique des familles de suiveurs, d'après la classification des revues \citep{mousazadeh2009,lee2009,racharla2017}. À étayer par la lecture détaillée des articles avant le rapport final.}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{3.2cm}p{5.3cm}p{6.7cm}@{}}
+\toprule
+\textbf{Loi de commande} & \textbf{Avantage} & \textbf{Limite} \\
+\midrule
+Tout-ou-rien (hystérésis) & Très simple ; peu de réglages & Oscillations ou mouvements incessants autour de l'alignement \\
+Proportionnelle (P) & Réglage progressif de la vitesse de correction & Erreur statique possible selon la forme de la loi \\
+PI & Annule l'erreur permanente & Réglage plus délicat, risque d'emballement aux butées \\
+\bottomrule
+\end{tabular}
+\caption{Lois de commande envisageables (comparaison indicative).}
+\end{table}
+
+\subsection{Composants de référence}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{3.2cm}p{12.2cm}@{}}
+\toprule
+Servo SG90 \citep{sg90datasheet} & $0{,}1$\,s pour $60\dg$ à 4,8\,V (soit environ $600\dg/\mathrm{s}$ à vide), couple de blocage $1{,}8$\,kgf\,cm, bande morte $10\,\mu$s (environ $1\dg$), plage d'environ $180\dg$, impulsions de $0{,}5$ à $2{,}4$\,ms sur une période de 20\,ms. \\
+LDR GL5528 \citep{gl5528datasheet} & Résistance d'environ 20\,k$\Omega$ à 10\,lux, au moins 1\,M$\Omega$ dans l'obscurité, $\gamma=0{,}7$ (10--100\,lux), pic spectral 540\,nm, 100\,mW max. Valeurs à reconfirmer sur la fiche d'origine (scan partiellement illisible). \\
+\bottomrule
+\end{tabular}
+\caption{Données de catalogue utilisées pour paramétrer le modèle.}
+\end{table}
+
+\subsection{Positionnement et choix}
+Le projet retient un \textbf{suiveur à un axe en boucle fermée à deux LDR différentielles}, commandé par une \textbf{loi proportionnelle externe}
+(le servo contient déjà sa propre boucle de position). Ce choix est le plus simple à modéliser et à expliquer, il correspond au catalogue,
+et il permet de comparer proprement la boucle ouverte et la boucle fermée. L'apport du groupe sera : (i) un modèle analytique explicité, (ii) l'analyse de la forme
+de la loi P (incrémentale ou absolue), (iii) l'étude de la zone morte, de la saturation et de la normalisation face aux variations d'intensité.
+

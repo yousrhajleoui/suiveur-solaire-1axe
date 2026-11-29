@@ -1,0 +1,50 @@
+\subsection{Problème posé}
+Un panneau solaire fixe capte d'autant moins d'énergie que la direction du rayonnement s'écarte de sa normale : la puissance
+reçue varie comme le cosinus de l'angle d'incidence \citep{duffie2013}. Orienter le panneau vers la source améliore donc l'énergie captée ;
+les revues de la littérature classent les suiveurs en systèmes à un ou deux axes, actifs ou passifs, en boucle ouverte (position calculée) ou
+en boucle fermée (capteurs de lumière) \citep{mousazadeh2009,lee2009,racharla2017}.
+
+Le sujet~14 du catalogue \citep{catalogue2026} demande de \textbf{suivre un point lumineux mobile dans un plan, avec un seul degré de liberté,
+sans dépasser les butées mécaniques}. Deux photorésistances (LDR) séparées par une cloison fournissent une erreur optique différentielle ;
+un servomoteur oriente le panneau pour annuler cette erreur. Le projet est \emph{théorique} : modèle mathématique, simulation, conception virtuelle ;
+aucune fabrication n'est demandée.
+
+\subsection{Ce que l'on mesure, ce que l'on veut, ce qui agit}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}>{\bfseries}p{3.6cm}p{11.8cm}@{}}
+\toprule
+Grandeur réglée & Angle $\theta$ de l'axe du panneau (en degrés), dans $[20\dg,160\dg]$. \\
+Ce que l'on veut & Annuler le désalignement $\delta=\varphi-\theta$ entre la direction $\varphi$ de la source et la normale du panneau. \\
+Mesure & Erreur optique normalisée $e_L=\dfrac{L_g-L_d}{L_g+L_d+\varepsilon}$ issue de deux LDR avec ponts diviseurs et CAN ; potentiomètre angulaire facultatif. \\
+Actionneur & Servomoteur 5--6\,V (alimentation distincte du microcontrôleur), commandé par PWM. \\
+Consigne & $e_L=0$ (alignement), équivalent à $\theta=\varphi$ ; la source varie de $40\dg$ à $130\dg$, lentement. \\
+Perturbations & Intensité lumineuse totale $I(t)$ (nuage), lumière diffuse, bruit de mesure, déplacement de la source. \\
+\bottomrule
+\end{tabular}
+\caption{Description fonctionnelle du système.}
+\end{table}
+
+\begin{figure}[H]\centering
+\resizebox{0.92\linewidth}{!}{\figSysteme}
+\caption{Schéma simple du système (à éditer dans diagrams.net, fichier \texttt{docs/schema\_systeme.drawio}). Les deux LDR, séparées par une cloison, ne reçoivent la même lumière que si la normale du panneau pointe vers la source.}
+\end{figure}
+
+\subsection{Cahier des charges retenu}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{3.3cm}p{6.6cm}p{5.3cm}@{}}
+\toprule
+\textbf{Critère} & \textbf{Exigence du catalogue} \citep{catalogue2026} & \textbf{Indicateur mesuré en phase 4} \\
+\midrule
+Domaine de rotation & Consigne de l'axe entre $20\dg$ et $160\dg$ & $\min\theta$, $\max\theta$ ; $\theta_c$ saturée \\
+Source simulée & Angle lumineux de $40\dg$ à $130\dg$, trajectoire lente & Scénario « journée accélérée » \\
+Précision & Erreur finale $\le 5\dg$ sur trois positions & $|\delta|$ final pour $40\dg$, $85\dg$, $130\dg$ (T1) \\
+Rapidité & Repositionnement $\le 5$\,s pour un déplacement de $20\dg$ & $t_{5\%}$ sur l'échelon de $20\dg$ (T2) \\
+Sécurité & Saturation en angle ; pas de collision en CAO & Butées jamais franchies (T3) ; CAO en phase 6 \\
+Robustesse & Variation de l'intensité totale & Effet de la normalisation (T4) \\
+\midrule
+\multicolumn{3}{@{}p{15.2cm}@{}}{\small Critères complémentaires fixés par le groupe : dépassement $\le 10\%$ de l'échelon ; mouvement parasite du servo réduit en présence de bruit.}\\
+\bottomrule
+\end{tabular}
+\caption{Cahier des charges et indicateurs.}
+\end{table}
+

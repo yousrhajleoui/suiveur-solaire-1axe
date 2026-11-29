@@ -1,0 +1,99 @@
+% Partie : validation des performances (phase 5)
+\subsection{Démarche et reprise sous MATLAB/Simulink}
+La consigne de la phase~5 impose de reprendre les simulations sous MATLAB/Simulink, avec un modèle graphique par blocs, en parallèle du code Python. Le modèle est décrit dans \texttt{simulink/} :
+\texttt{params.m} (paramètres nominaux), \texttt{build\_model.m} (construction du schéma-blocs et enregistrement de \texttt{suiveur\_solaire.slx}) et \texttt{run\_tests.m} (essais E1 à E5, réglages, essai original).
+Chaque bloc correspond à une équation de la phase~3 (tableau~\ref{tab:blocs}), avec un solveur à pas fixe (\texttt{ode4}, $5$\,ms) et la loi échantillonnée à $T_s=50$\,ms.
+\begin{table}[H]\centering\scriptsize
+\begin{tabular}{@{}p{4.2cm}p{9.6cm}@{}}
+\toprule
+Bloc Simulink & Équation ou rôle \\
+\midrule
+Source $\varphi$, Intensité $I$ (Step) & direction de la source ; intensité directe (perturbation de E3) \\
+Écart $\delta$ (Sum) & $\delta=\varphi-\theta$, retour négatif \\
+LDR gauche / droite (Fcn) & $L_g=L_0+I\sigma(\delta)$, $L_d=L_0+I(1-\sigma(\delta))$, $\sigma=\tfrac12[1+\tanh(\delta/\delta_w)]$ ; paramètres de désaccord $\eta$ et de défaut \\
+Bruit, ZOH, échelle, saturation, quantificateur & chaîne d'acquisition : bruit de mesure, échantillonnage $T_s$, CAN 10 bits \\
+Normalisation $e_L$ (Fcn) & $e_L=(L_g-L_d)/(L_g+L_d+\varepsilon)$ \\
+Filtre, zone morte, gain $K_P$ & $e_f[k]=e_f[k-1]+\alpha(e_L[k]-e_f[k-1])$ ; $e_{dz}=0{,}02$ ; $K_P=2\dg$ \\
+Intégrateur discret écrêté & $\theta_c[k]=\mathrm{sat}(\theta_c[k-1]+K_P\bar e[k])$ : loi incrémentale et anti-emballement \\
+Servo (Transfer Fcn + limiteur) & $\tau_s\dot\theta+\theta=\theta_c$, $|\dot\theta|\le400\dg$/s \\
+Butées (Saturation) & $20\dg\le\theta\le160\dg$ \\
+\bottomrule
+\end{tabular}
+\caption{Correspondance entre blocs Simulink et équations du modèle.}\label{tab:blocs}
+\end{table}
+Le noyau de simulation Python (\texttt{src/tracker.py}) est la référence testée (19 tests \texttt{pytest}) ; \texttt{simulink/reference\_python.json} contient ses résultats pour comparaison.
+Hypothèses identiques au modèle de la phase~3 : sources lointaine et ponctuelle, LDR identiques, servo du premier ordre avec saturation en vitesse, pas de frottement ni de vent.
+\textcolor{red}{\textbf{[À compléter par le groupe après exécution sous MATLAB : écart maximal entre les courbes Simulink et Python, et copie d'écran du schéma-blocs.]}}
+
+\subsection{Essais E1 à E5}
+Les cinq essais suivent le support~4 (consigne nominale, deuxième consigne, perturbation, variation des paramètres de $\pm20\,\%$, saturation ou défaut). Le critère commun est celui du catalogue :
+erreur finale $\le5\dg$, repositionnement de $20\dg$ en $\le5$\,s, butées respectées ; le dépassement $\le10\,\%$ est un critère ajouté par le groupe.
+
+\paragraph{E1 -- consigne nominale.} Source fixe à $40\dg$, $85\dg$, $130\dg$ (essai T1) : erreur finale $\le0{,}26\dg$ pour les trois directions.
+
+\paragraph{E2 -- deuxième consigne.} Échelon de $+20\dg$ puis retour de $-20\dg$ : $t_{5\%}=\clT$\,s à l'aller et $\EdeuxRetourT$\,s au retour, dépassement $\clOS\,\%$ dans les deux sens, erreur finale $\clErr\dg$ : la loi est symétrique.
+
+\paragraph{E3 -- perturbation.} L'intensité totale chute de $1$ à $0{,}2$ avant un échelon de $20\dg$ (figure~\ref{fig:E3}a). Le gain de boucle diminue mais l'erreur normalisée garde le même zéro : $t_{5\%}=\EtroisT$\,s, sans dépassement.
+En ajoutant un bruit de mesure de $\sigma=0{,}02$ (figure~\ref{fig:E3}b), le dépassement reste de $\EtroisBruitOs\,\%$ et le panneau reste dans une bande de moins de $1\dg$ autour de la consigne.
+\begin{figure}[H]\centering\includegraphics[width=0.97\linewidth]{fig13_E3_perturbations}\caption{Essai E3 : chute d'intensité puis échelon de $20\dg$, sans bruit (a) et avec bruit (b).}\label{fig:E3}\end{figure}
+
+\paragraph{E4 -- paramètres modifiés de $\pm20\,\%$.} Chacun des trois paramètres incertains ($\tau_s$, $\delta_w$, $L_0$) est varié séparément (tableau~\ref{tab:E4}, figure~\ref{fig:E4}). Les six cas respectent le cahier des charges ;
+le cas le plus défavorable est $\delta_w\times0{,}8$ (la pente optique augmente, donc le gain de boucle aussi) avec $4{,}6\,\%$ de dépassement. Pour aller plus loin, $\mcN$ tirages aléatoires des trois paramètres simultanément dans $\pm20\,\%$
+donnent $\mcOk\,\%$ de cas conformes (dépassement maximal $\mcOs\,\%$, $t_{5\%}\le\mcTcinq$\,s, erreur $\le\mcErr\dg$). Avec $\pm30\,\%$ le dépassement maximal monte à $\mcOsT\,\%$, toujours conforme.
+\begin{table}[H]\centering\small\input{gen/val_tab_E4.tex}\caption{Essai E4 : variation de $\pm20\,\%$ d'un paramètre à la fois.}\label{tab:E4}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{fig14_E4_parametres}\caption{Essai E4 : réponses à l'échelon de $20\dg$ pour $\pm20\,\%$ de $\tau_s$, $\delta_w$ et $L_0$.}\label{fig:E4}\end{figure}
+
+\paragraph{E5 -- saturation et défaut.} (a) \emph{Saturation} : la source reste à $170\dg$ pendant $20$\,s (hors plage) puis revient à $110\dg$ ; le panneau s'arrête à $160\dg$ sans franchir la butée et revient à $\pm1\dg$ de la source en $\satTRetour$\,s grâce à l'écrêtage de la mémoire de consigne,
+contre $\satTRetourNo$\,s sans écrêtage (figure~\ref{fig:E5s}).
+(b) \emph{Défaut} : une LDR est coupée à $t=5$\,s alors que la source est à $85\dg$ (tableau~\ref{tab:def}, figure~\ref{fig:E5d}). Le panneau dérive de $\defErr\dg$ (angle final $\defTheta\dg$) puis s'immobilise,
+car la LDR restante ne reçoit presque plus de lumière et $e_L$ retombe dans la zone morte. L'erreur reste donc invisible dans $e_L$, mais la somme $L_g+L_d$ passe de $\defSumAv$ à $\defSumAp$ : une règle de sécurité simple
+(passer en position de repli et signaler un défaut si $L_g+L_d$ tombe sous $30\,\%$ de sa valeur médiane) détecte ce cas. La règle est proposée, pas simulée.
+\begin{figure}[H]\centering\begin{minipage}{0.37\linewidth}\centering\includegraphics[width=\linewidth]{fig17_E5_saturation}\caption{E5a : source hors plage.}\label{fig:E5s}\end{minipage}\hfill
+\begin{minipage}{0.60\linewidth}\centering\includegraphics[width=\linewidth]{fig16_E5_defaut_capteur}\caption{E5b : LDR coupée à $t=5$\,s.}\label{fig:E5d}\end{minipage}\end{figure}
+\begin{table}[H]\centering\scriptsize\input{gen/val_tab_defaut.tex}\caption{E5b : conséquences d'une LDR coupée.}\label{tab:def}\end{table}
+
+\subsection{Comparaison de trois réglages de $K_P$}
+Trois réglages sont comparés sur l'échelon de $20\dg$, avec le bruit $\sigma=0{,}02$ (tableau~\ref{tab:reg}, figure~\ref{fig:reg}). Le critère de choix combine le temps de réponse, le dépassement, l'effort de commande
+(vitesse maximale de consigne et course du servo sous bruit) et la marge de stabilité $K_P^{crit}/K_P$ ($K_P^{crit}\simeq13{,}7\dg$ d'après le critère de Routh du modèle du 3\textsuperscript{e} ordre).
+\begin{table}[H]\centering\scriptsize\input{gen/val_tab_reglages.tex}\caption{Trois réglages du gain proportionnel (échelon de $20\dg$, $I=1$).}\label{tab:reg}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{fig18_trois_reglages}\caption{Réglages A, B, C : angle $\theta$ (a) et consigne $\theta_c$ (b).}\label{fig:reg}\end{figure}
+\textbf{Conclusion.} Le réglage A ($K_P=1\dg$) est conforme mais deux fois plus lent ($t_{5\%}=\regAT$\,s). Le réglage C ($K_P=4\dg$) dépasse de $\regCOs\,\%$ : il viole le critère de $10\,\%$ et sa marge de stabilité tombe à $\regCMarge$.
+Le réglage B ($K_P=2\dg$) donne la réponse la plus rapide ($\clT$\,s) avec $\clOS\,\%$ de dépassement et une marge de $\regBMarge$ : c'est le réglage retenu. Gagner du temps au-delà ne sert à rien puisque l'objectif est de $5$\,s.
+
+\subsection{Comparaison tout-ou-rien, proportionnelle et PI}
+Le support demande aussi de comparer des familles de commande. La loi proportionnelle (retenue) est comparée à une loi tout-ou-rien (incrément fixe de $0{,}5\dg$ par période dès que l'erreur sort de la zone morte) et à une loi PI
+(ajout d'un terme intégral de gain $K_{ic}=1$ ; l'écrêtage de la consigne limite aussi l'intégrateur). Voir tableau~\ref{tab:lois} et figure~\ref{fig:lois}.
+\begin{table}[H]\centering\scriptsize\input{gen/val_tab_lois.tex}\caption{Comparaison de trois lois de commande (échelon de $20\dg$ ; journée accélérée de $600$\,s ; bruit $\sigma=0{,}02$).}\label{tab:lois}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{fig15_comparaison_lois}\caption{Échelon de $20\dg$ (a) et bruit sur source fixe (b) pour les trois lois.}\label{fig:lois}\end{figure}
+Le tout-ou-rien est plus lent ($t_{5\%}=\lawOnT$\,s) et oscille en permanence autour de la consigne : sous bruit, la course du servo atteint $\lawOnTravel\dg$/s, soit environ $\lawRatio$ fois celle de la loi P ($\lawPTravel\dg$/s), ce qui userait le mécanisme.
+Le PI (tableau~\ref{tab:pi}) n'apporte presque rien : la loi incrémentale a déjà une action intégrale sur la position, donc ajouter un terme intégral rend la boucle de type~2. L'erreur maximale sur la journée passe seulement de $\lawPDay\dg$ à $\lawPiDay\dg$,
+alors que le dépassement augmente ($\lawPiOs\,\%$ contre $\clOS\,\%$) et que l'erreur finale croît ($\lawPiErr\dg$ contre $\lawPErr\dg$). Pour un gain aussi faible, la loi P est conservée.
+\begin{table}[H]\centering\small\input{gen/val_tab_pi.tex}\caption{Effet du gain intégral $K_{ic}$ (loi PI, échelon de $20\dg$) : le dépassement augmente et dépasse $10\,\%$ à partir de $K_{ic}=8$.}\label{tab:pi}\end{table}
+
+\subsection{Essai supplémentaire original : désaccord de sensibilité des deux LDR}
+\paragraph{Hypothèse.} Avec le vieillissement ou l'encrassement, la LDR gauche perd (ou gagne) une fraction $\eta$ de sa sensibilité : $L_g\to(1+\eta)L_g$. L'erreur à l'alignement n'est alors plus nulle, $e_L(\delta{=}0)=\eta L_g/((2+\eta)L_g+\varepsilon)$ avec $L_g=L_0+I/2$,
+et la boucle, qui annule $e_L$, doit se stabiliser avec un défaut d'alignement $\delta_{st}\simeq-e_L(0)/g$ où $g$ est la pente à l'alignement.
+\paragraph{Prédiction.} Comme la zone morte retire $e_{dz}$ de l'erreur, on attend $\delta_{st}\simeq-(e_L(0)-\mathrm{sgn}(e_L(0))\,e_{dz})/g$ pour $|e_L(0)|>e_{dz}$, et $0$ sinon : le biais est inférieur à $1\dg$ pour $\eta=10\,\%$ et de l'ordre de $1\dg$ pour $\eta=20\,\%$.
+\paragraph{Résultat.} La simulation confirme la tendance (tableau~\ref{tab:orig}, figure~\ref{fig:orig}) : pour $\eta=10\,\%$ le biais simulé est de $\origSen\dg$ pour $\origTen\dg$ prédit, et pour $\eta=20\,\%$ de $\origTwenty\dg$ pour $\origPTwenty\dg$ prédit.
+La prédiction sans zone morte surestime fortement le biais ($-0{,}63\dg$ pour $10\,\%$) : la zone morte le réduit. Les écarts résiduels (de $0{,}02$ à $0{,}07\dg$) viennent de la quantification du CAN, du filtre et de la non-linéarité de la tangente hyperbolique, négligée par la prédiction linéaire.
+\textbf{Conclusion technique} : un désaccord de $20\,\%$ coûte environ $1\dg$ d'erreur statique, très en dessous de la limite de $5\dg$ ; la précision n'est donc pas limitée par l'appariement des LDR.
+\begin{table}[H]\centering\scriptsize\input{gen/val_tab_original.tex}\caption{Essai original : biais statique en fonction du désaccord $\eta$ (source fixe à $85\dg$).}\label{tab:orig}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.55\linewidth]{fig19_essai_original}\caption{Biais statique prédit et simulé en fonction du désaccord $\eta$.}\label{fig:orig}\end{figure}
+
+\subsection{Bilan de la validation}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{5.3cm}p{5.7cm}p{1.6cm}c@{}}
+\toprule
+\textbf{Exigence} & \textbf{Résultat simulé} & \textbf{Essai} & \textbf{Statut} \\
+\midrule
+Erreur finale $\le5\dg$ (trois positions) & $\le0{,}26\dg$ & E1 (T1) & respectée \\
+Repositionnement $\le5$\,s pour $20\dg$ & $\clT$\,s & E2 (T2) & respectée \\
+Butées $[20\dg,160\dg]$ & $\theta_{max}=160\dg$, retour en $\satTRetour$\,s & E5a (T3) & respectée \\
+Effet de l'intensité & $t_{5\%}=\EtroisT$\,s après chute de $I$ & E3 (T4) & analysée \\
+Robustesse aux paramètres & $\mcOk\,\%$ conformes à $\pm20\,\%$ & E4 & respectée \\
+Défaut d'un capteur & dérive de $\defErr\dg$, détectable par $L_g+L_d$ & E5b & limite identifiée \\
+Absence de collision en CAO & jeu minimal $\jeuMin$\,mm & phase 6 & respectée \\
+\bottomrule
+\end{tabular}
+\caption{Bilan par rapport au catalogue \citep{catalogue2026}.}\label{tab:bilan}
+\end{table}

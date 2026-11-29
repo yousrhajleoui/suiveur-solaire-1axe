@@ -1,0 +1,31 @@
+\begin{longtable}{@{}p{1.2cm}p{3.6cm}p{0.6cm}p{3.4cm}p{2.0cm}p{2.0cm}p{0.9cm}p{0.9cm}@{}}
+\toprule
+Réf. & Désignation & Qté & Fonction & Tension & Interface & P.U. (\texteuro) & Total \\
+\midrule
+\endhead
+M1 & Servomoteur SG90 (TowerPro) & 1 & Actionneur : oriente l'axe & 4,8-6 V (blocage \~{}650 mA) & PWM 50 Hz, 0,5-2,4 ms & 3{,}0 & 3{,}0 \\
+R\_LDR1,2 & Photorésistance GL5528 & 2 & Capteurs différentiels gauche/droite & 5 V via pont diviseur & analogique & 0{,}3 & 0{,}6 \\
+U1 & Carte Arduino Nano (ATmega328P) & 1 & Exécute l'algorithme (CAN 10 bits, PWM) & 5 V (USB ou Vin) & A0, A1 (CAN) ; D9 (PWM) & 6{,}0 & 6{,}0 \\
+R1,R2 & Résistance 4,7 k$\Omega$ 1 \% 0,25 W & 2 & Partie fixe des ponts diviseurs & - & - & 0{,}05 & 0{,}1 \\
+R3 & Résistance 220 $\Omega$ 0,25 W & 1 & Limite le courant sur la broche PWM & - & - & 0{,}05 & 0{,}05 \\
+C1,C2 & Condensateur céramique 100 nF & 2 & Filtrage du bruit sur A0 et A1 & 16 V mini & - & 0{,}1 & 0{,}2 \\
+C3 & Condensateur électrolytique 1000 \textmu{}F / 16 V & 1 & Découplage de l'alimentation du servo & 16 V mini & - & 0{,}4 & 0{,}4 \\
+F1 & Fusible réarmable PTC 1,1 A & 1 & Protection de l'alimentation du servo & 6 V & - & 0{,}3 & 0{,}3 \\
+D1 & Diode Schottky 1N5819 & 1 & Protection contre l'inversion de polarité & 40 V / 1 A & - & 0{,}15 & 0{,}15 \\
+PS1 & Alimentation 5 V / 2 A stabilisée & 1 & Alimente le servo (distincte de la logique) & 5 V DC & - & 5{,}0 & 5{,}0 \\
+PS2 & Câble USB (alimentation logique 5 V) & 1 & Alimente la carte Arduino & 5 V / 0,5 A & USB & 2{,}0 & 2{,}0 \\
+RV1 & Potentiomètre 10 k$\Omega$ linéaire (facultatif) & 1 & Mesure indépendante de $\theta$ & 5 V & analogique A2 & 0{,}8 & 0{,}8 \\
+ME1 & Socle aluminium 100x150x6 mm & 1 & Base du suiveur & - & - & 4{,}0 & 4{,}0 \\
+ME2 & Montant aluminium 56x105x8 mm (ou PLA) & 2 & Support de l'axe et du servo & - & - & 3{,}0 & 6{,}0 \\
+ME3 & Panneau 100x70x4 mm (masse $\le$ 80 g) & 1 & Plaque orientable portant les LDR & - & - & 4{,}0 & 4{,}0 \\
+ME4 & Bague bronze fritté 6x10x8 mm & 1 & Palier de l'axe passif & - & - & 1{,}0 & 1{,}0 \\
+ME5 & Axe acier $\varnothing$6 h6, L = 16 mm & 1 & Axe passif côté -y & - & - & 0{,}5 & 0{,}5 \\
+ME6 & Goujon acier $\varnothing$4 (butées) & 2 & Butées mécaniques à 18° et 162° & - & - & 0{,}2 & 0{,}4 \\
+ME7 & Patte de butée acier 2 mm & 1 & Vient en butée sur les goujons & - & - & 0{,}3 & 0{,}3 \\
+ME8 & Cloison PLA noir mat 3x40x25 mm & 1 & Sépare les deux LDR & - & - & 0{,}5 & 0{,}5 \\
+ME9 & Blocs d'extrémité 12x4x13 mm & 2 & Lient le panneau à l'axe et au servo & - & - & 0{,}5 & 1{,}0 \\
+ME10 & Vis M3 x 8 + écrous (lot de 12) & 1 & Fixations & - & - & 1{,}0 & 1{,}0 \\
+\midrule
+ & \textbf{Total indicatif} & & & & & & \textbf{37{,}3} \\
+\bottomrule
+\end{longtable}

@@ -1,0 +1,89 @@
+\input{common.tex}
+\input{gen/numbers.tex}
+\input{gen/val_numbers.tex}
+\begin{document}
+\input{diagrams.tex}
+\titleblock{Rapport final -- Phases 1 à 7}{Modélisation, commande, validation et préfabrication virtuelle}
+
+\begin{abstract}\small
+Ce rapport présente la conception virtuelle d'un suiveur solaire automatique à un axe : deux photorésistances (LDR) séparées par une cloison fournissent une erreur optique normalisée,
+qu'une loi proportionnelle externe (forme incrémentale, filtre, zone morte, saturation) convertit en consigne angulaire pour un servomoteur. Le modèle mathématique est établi, simulé en boucle ouverte et fermée,
+puis validé par cinq essais (consigne nominale, deuxième consigne, perturbation, paramètres modifiés de $\pm20\,\%$, saturation et défaut), la comparaison de trois réglages et de trois lois de commande,
+et un essai original sur le désaccord de sensibilité des LDR. Le réglage retenu ($K_P=2\dg$) ramène l'erreur de $20\dg$ à $\clErr\dg$ en $\clT$\,s avec $\clOS\,\%$ de dépassement et reste conforme sur $\mcOk\,\%$ de $\mcN$ tirages de paramètres à $\pm20\,\%$.
+Le dossier de préfabrication comprend un modèle 3D paramétrique sans collision (jeu minimal $\jeuMin$\,mm), un schéma électrique avec protections, une nomenclature et une procédure d'assemblage. Tous les chiffres sont produits par les scripts du dépôt.
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\section{Introduction et cahier des charges}
+\input{part_probleme.tex}
+
+\subsection{Organisation du groupe et suivi}
+Le groupe compte deux étudiantes : Yousr HAJLEOUI (A : bibliographie, modèle, CAO, animation) et Rabeb LTAIF (B : simulation, validation, schémas, BOM, diaporama) ; les deux participent à la rédaction et chacune doit pouvoir expliquer l'ensemble du modèle et des courbes.
+Le suivi suit une méthode Agile : une tâche par issue GitHub (responsable, statut, preuve), un tableau GitHub Projects et le diagramme de Gantt de la \figurename~\ref{fig:gantt}
+(fichier \texttt{docs/taches\_github\_projects.csv}). Les tâches « à faire » sont celles qui dépendent d'un logiciel absent de l'environnement de génération (MATLAB/Simulink) ou d'un dépôt à effectuer.
+\begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{fig24_gantt}\caption{Diagramme de Gantt (A = Yousr HAJLEOUI, B = Rabeb LTAIF).}\label{fig:gantt}\end{figure}
+
+\section{État de l'art et références}
+\input{part_etat_art.tex}
+
+\input{part_modele.tex}
+
+\section{Validation des performances (phase 5)}
+\input{part_validation.tex}
+
+\section{Préfabrication virtuelle (phase 6)}
+\input{part_prefab.tex}
+
+\section{Résultats, limites et outils}
+\subsection{Ce qui est vérifié, ce qui est hypothèse, ce qui est illustratif}
+\begin{itemize}
+\item \textbf{Vérifié par simulation et tests automatiques} (19 tests \texttt{pytest}) : les résultats de simulation, la cohérence entre simulation et modèles linéaires, le contrôle de collision, les calculs électriques.
+\item \textbf{Hypothèses} : loi optique en tangente hyperbolique et largeur $\delta_w$, constante de temps du servo, masse du panneau ($\le80$\,g), loi de puissance des LDR, temps de réponse de l'alimentation. Aucune n'a été mesurée sur un banc.
+\item \textbf{Illustratif} : les rendus 3D sont des vues du modèle paramétrique, pas des preuves de câblage ; les prix de la BOM sont des estimations.
+\end{itemize}
+\subsection{Limites}
+Le modèle ne contient ni bande morte du servo ($\simeq1\dg$ d'après la fiche), ni frottements, ni vent, ni dynamique des LDR ; la correction de ces effets ajouterait quelques degrés d'erreur au plus, ce qui reste à vérifier.
+Les LDR sont supposées appariées à $20\,\%$ près (essai original). Le mode de défaut est détecté par une règle proposée mais non simulée. La BOM n'a pas été confrontée à des fournisseurs.
+\subsection{Outils utilisés}
+\begin{table}[H]\centering\scriptsize
+\begin{tabular}{@{}p{3cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+Outil & Usage dans le projet & Statut \\
+\midrule
+Python (NumPy, SciPy, Matplotlib, pytest) & modèle, simulations, essais, figures, tests & utilisé, résultats reproductibles \\
+MATLAB / Simulink & modèle par blocs, essais E1--E5 & scripts fournis ; \textbf{fichier .slx à générer et exécuter par le groupe} \\
+FreeCAD & modèle 3D, vue éclatée, plans cotés & modèle paramétrique Python, plans et rendus, export OBJ ; macro FreeCAD fournie (\textbf{non testée}) \\
+Blender & animation liée à $\theta(t)$ & vidéo produite avec Matplotlib + ffmpeg à partir de \texttt{step\_nominal.csv} ; script Blender fourni (\textbf{non testé}) \\
+KiCad / Fritzing & schéma électrique & remplacés par diagrams.net (autorisé par le support) : schéma modifiable, netlist et BOM \\
+diagrams.net & schémas fonctionnel et électrique & fichiers \texttt{.drawio} \\
+Overleaf, Zotero & rapport LaTeX et \texttt{references.bib} & sources prêtes à importer ; bibliographie à relire \\
+GitHub, GitHub Projects, Drive & code, tâches, dossier de remise & structure prête, dépôt à effectuer par le groupe \\
+\bottomrule
+\end{tabular}
+\caption{Outils exigés par le support et état d'utilisation.}
+\end{table}
+
+\section{Conclusion}
+Le suiveur à un axe commandé par une loi proportionnelle incrémentale répond au cahier des charges du catalogue : erreur finale $\le0{,}26\dg$, repositionnement de $20\dg$ en $\clT$\,s, butées respectées avec retour en $\satTRetour$\,s grâce à l'anti-emballement,
+et conformité maintenue sur $\pm20\,\%$ de variation des paramètres. La comparaison montre que le tout-ou-rien est trop agité et que le PI n'améliore pas assez pour justifier la complexité ; le réglage $K_P=2\dg$ est le meilleur compromis, avec une marge de stabilité de $\regBMarge$.
+L'essai original montre que le désaccord des LDR coûte environ $1\dg$ pour $20\,\%$, et l'essai de défaut met en évidence un risque réel (dérive de $\defErr\dg$ non visible dans $e_L$) pour lequel une règle de détection est proposée.
+Le dossier de préfabrication fournit un modèle 3D sans collision, une architecture électrique protégée et une nomenclature.
+Les suites naturelles sont l'exécution et la comparaison du modèle Simulink, la mesure des paramètres sur un banc simple (LDR et servo) et l'essai d'un suivi réel de la trajectoire solaire.
+
+\section*{Annexe A -- Reproduire les résultats}
+\begin{verbatim}
+pip install numpy scipy matplotlib pytest openpyxl
+python3 src/run_all.py            # phases 3-4 : figures/, results/metrics.json
+python3 src/validation.py         # phase 5   : E1-E5, reglages, essai original
+python3 cad/check_collision.py    # phase 6   : butees, jeu, collision
+python3 cad/render.py ; python3 cad/export.py ; python3 cad/make_video.py
+python3 electronics/check_electrical.py ; python3 electronics/make_docs.py
+python3 src/export_tex.py ; python3 src/export_tex_val.py   # tableaux LaTeX
+python3 -m pytest -q tests        # 19 tests
+\end{verbatim}
+MATLAB : \texttt{cd simulink; params; build\_model; run\_tests}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

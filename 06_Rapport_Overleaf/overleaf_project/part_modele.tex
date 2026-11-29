@@ -1,0 +1,213 @@
+\section{Mise en équations et modèle}
+\subsection{Hypothèses simplificatrices}
+\begin{enumerate}[label=\textbf{H\arabic*.}]
+\item Mouvement plan à un degré de liberté : $\theta$ désigne l'angle de la normale du panneau, $\varphi$ la direction de la source, tous deux mesurés depuis l'horizontale ; $\delta=\varphi-\theta$.
+\item Source lointaine et ponctuelle (rayons parallèles) ; elle bouge lentement, sauf lors des échelons de test.
+\item Les LDR sont identiques. Leur éclairement dépend de $\delta$ par une loi monotone (sigmoïde) due à la cloison, comme l'indique le catalogue (« loi optique simulée monotone autour de l'alignement »). Les ponts diviseurs sont supposés linéarisés : la lecture est proportionnelle à l'éclairement.
+\item Les deux LDR reçoivent la même lumière diffuse $L_0$ ; l'intensité directe totale est $I(t)$.
+\item Le temps de réponse des LDR est négligé devant la constante de filtrage (de l'ordre de la centaine de ms) ; le CAN a 10 bits et le bruit de mesure est gaussien.
+\item Le servo est un système du premier ordre de constante $\tau_s$, avec vitesse maximale et butées. Sa boucle de position interne est supposée parfaite (sa bande morte d'environ $1\dg$ \citep{sg90datasheet} est négligée) ; l'inertie du panneau est absorbée dans $\tau_s$ ; frottements et vent ne sont pas modélisés.
+\item La loi est échantillonnée à la période $T_s=50$\,ms, le calcul est instantané.
+\item Sans potentiomètre, l'angle $\theta$ de la loi du catalogue est remplacé par la dernière consigne envoyée $\theta_c[k-1]$ (variante avec angle mesuré étudiée en annexe du code : \texttt{mode="meas"}).
+\end{enumerate}
+
+\subsection{Variables et paramètres}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lp{6.3cm}p{1.3cm}p{5.4cm}@{}}
+\toprule
+\textbf{Symbole} & \textbf{Rôle} & \textbf{Unité} & \textbf{Valeur / plage} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Entrées et perturbations}} \\
+$\varphi(t)$ & direction de la source (entrée de suivi) & $\dg$ & $40\dg$--$130\dg$ \\
+$I(t)$ & intensité directe (perturbation) & -- & nominale 1 ; essais de 0,1 à 3 \\
+\multicolumn{4}{@{}l}{\emph{Sorties}} \\
+$\theta(t)$ & angle du panneau & $\dg$ & $[20\dg,160\dg]$ \\
+$e_L(t)$ & erreur optique (mesure) & -- & $[-1,1]$ \\
+\multicolumn{4}{@{}l}{\emph{Paramètres du modèle}} \\
+$\delta_w$ & largeur de la zone de transition de la cloison & $\dg$ & $12$ \\
+$L_0$, $\varepsilon$ & lumière diffuse, terme anti-division par zéro & -- & $0{,}05$ ; $0{,}01$ \\
+$\tau_s$ & constante de temps équivalente du servo & s & $0{,}08$ (SG90 : $0{,}1$\,s/$60\dg$) \\
+$\omega_{\max}$ & vitesse maximale de l'axe en charge & $\dg$/s & $400$ \\
+\multicolumn{4}{@{}l}{\emph{Paramètres de commande}} \\
+$T_s$ & période d'échantillonnage & s & $0{,}05$ \\
+$K_P$ & gain proportionnel & $\dg$ & $2$ (retenu en §\ref{sec:choixKp}) \\
+$e_{dz}$ & zone morte & -- & $0{,}02$ \\
+$\tau_f$ & filtre sur $e_L$ & s & $0{,}10$ \\
+\bottomrule
+\end{tabular}
+\caption{Variables d'entrée et de sortie, paramètres. Les valeurs du servo sont dérivées de la fiche SG90 ; $\delta_w$, $L_0$ et $\tau_s$ sont des hypothèses de modélisation à ajuster si un banc d'essai devient disponible.}
+\end{table}
+
+\subsection{Équations du modèle}
+\paragraph{Optique.} Pour un désalignement $\delta=\varphi-\theta$, la cloison répartit la lumière directe entre les deux LDR :
+\begin{equation}
+\sigma(\delta)=\tfrac12\Big[1+\tanh\!\Big(\tfrac{\delta}{\delta_w}\Big)\Big],\qquad L_g=L_0+I\,\sigma(\delta),\qquad L_d=L_0+I\,\big(1-\sigma(\delta)\big).
+\end{equation}
+L'erreur optique normalisée du catalogue est alors
+\begin{equation}
+e_L=\frac{L_g-L_d}{L_g+L_d+\varepsilon}=\frac{I}{2L_0+I+\varepsilon}\,\tanh\!\Big(\frac{\delta}{\delta_w}\Big).
+\label{eq:eL}
+\end{equation}
+Elle est impaire en $\delta$, de même signe que $\delta$ (si $\varphi>\theta$, la LDR gauche est plus éclairée) et bornée par 1. La figure~\ref{fig:opt} montre le rôle de la normalisation : divisée par la somme des éclairements, l'erreur varie peu avec $I$ (courbes gauches), contrairement à la simple différence $L_g-L_d$ (courbes droites).
+
+\paragraph{Linéarisation autour de l'alignement.} Pour $|\delta|\ll\delta_w$ : $e_L\simeq g(I)\,\delta$ avec
+\begin{equation}
+g(I)=\frac{I}{(2L_0+I+\varepsilon)\,\delta_w},\qquad g(1)=\gZero\ \mathrm{deg^{-1}}.
+\end{equation}
+
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{fig01_caracteristique_optique}
+\caption{Caractéristique optique du modèle pour plusieurs intensités : normalisée (gauche) et différence brute (droite).}\label{fig:opt}\end{figure}
+
+\paragraph{Servomoteur.} Premier ordre avec limitation de vitesse et butées (catalogue : $\tau_s\dot\theta+\theta=\theta_c$) :
+\begin{equation}
+\tau_s\,\dot\theta+\theta=\theta_c,\qquad |\dot\theta|\le\omega_{\max},\qquad 20\dg\le\theta\le160\dg .
+\end{equation}
+Fonction de transfert sans saturation : $\Theta(p)/\Theta_c(p)=1/(\tau_s p+1)$.
+
+\paragraph{Loi de commande (P externe).} À chaque période $T_s$ : filtre passe-bas de $e_L$, zone morte, gain $K_P$, saturation :
+\begin{align}
+e_f[k]&=e_f[k-1]+\alpha\big(e_L[k]-e_f[k-1]\big),\quad \alpha=\tfrac{T_s}{\tau_f+T_s},\\
+\bar e[k]&=\begin{cases}0 & |e_f[k]|\le e_{dz}\\ e_f[k]-\operatorname{sgn}(e_f[k])\,e_{dz} & \text{sinon,}\end{cases}\\
+\theta_c[k]&=\operatorname{sat}_{[20\dg,160\dg]}\!\big(\theta_c[k-1]+K_P\,\bar e[k]\big).\label{eq:loi}
+\end{align}
+La relation (\ref{eq:loi}) est la loi du catalogue $\theta_c=\operatorname{sat}(\theta+K_P e_L)$ où $\theta$ est la valeur courante de l'angle (ici la dernière consigne).
+\textbf{Conséquence importante} : le terme $K_P\bar e$ s'\emph{ajoute} à l'angle courant. C'est donc une loi proportionnelle sur la \emph{vitesse} de consigne, qui équivaut à une action intégrale sur la position. Cela explique pourquoi la loi annule l'erreur statique pour une source fixe (§\ref{sec:abs}).
+La saturation de $\theta_c$ sert aussi d'anti-emballement : la mémoire ne peut pas dépasser les butées (§\ref{sec:T3}).
+
+\subsection{Schéma-blocs}
+\begin{figure}[H]\centering\resizebox{\linewidth}{!}{\figBlocs}
+\caption{Schéma-blocs du système bouclé (modèle complet, non linéaire et échantillonné).}\label{fig:blocs}\end{figure}
+
+\subsection{Modèle simple et fonctions de transfert}
+Dans le domaine linéaire (pas de saturation, zone morte nulle), la mémoire (\ref{eq:loi}) se comporte comme un intégrateur de gain $K_P/T_s$ :
+\begin{equation}
+\Theta_c(p)=\frac{K_P}{T_s\,p}\,\bar E(p),\qquad K_i\triangleq\frac{K_P\,g}{T_s}=\KiZero\ \mathrm{s^{-1}}\ \ (K_P=2\dg,\ I=1).
+\end{equation}
+\begin{figure}[H]\centering\resizebox{0.95\linewidth}{!}{\figBlocsLin}
+\caption{Schéma-blocs linéarisé ($\Delta=\Phi-\Theta$ ; $g$ dépend de l'intensité).}\label{fig:blocslin}\end{figure}
+
+\paragraph{Modèle réduit du second ordre} (filtre négligé). Boucle ouverte $L_2(p)=K_i/\big(p(\tau_s p+1)\big)$ et boucle fermée
+\begin{equation}
+\frac{\Theta(p)}{\Phi(p)}=\frac{K_i}{\tau_s p^2+p+K_i}=\frac{\omega_n^2}{p^2+2\zeta\omega_n p+\omega_n^2},\quad
+\omega_n=\sqrt{\frac{K_i}{\tau_s}},\quad \zeta=\frac{1}{2\sqrt{K_i\tau_s}}.
+\end{equation}
+Avec les valeurs nominales : $\omega_n=\wnZero$\,rad/s et $\zeta=\zetaZero$ (système pratiquement critique : pas de dépassement dans ce modèle réduit).
+
+\paragraph{Modèle du troisième ordre} (filtre de constante équivalente $\tau_{f,eq}=-T_s/\ln(1-\alpha)=\valTauF$\,s) :
+\begin{equation}
+\frac{\Theta(p)}{\Phi(p)}=\frac{K_i}{\tau_s\tau_{f,eq}\,p^3+(\tau_s+\tau_{f,eq})\,p^2+p+K_i}.
+\end{equation}
+Ses pôles nominaux sont $-\polesThreeReal$ et $-\polesThreeRe\pm j\,\polesThreeIm$\ s$^{-1}$ : le filtre introduit une paire complexe faiblement amortie
+qui explique le léger dépassement observé en simulation. Le critère de Routh donne une borne de stabilité du modèle continu
+$K_i<1/\tau_s+1/\tau_{f,eq}\simeq 20{,}6\ \mathrm{s^{-1}}$, soit $K_P\lesssim 13{,}7\dg$ à $I=1$.
+
+\paragraph{Erreur en régime permanent.} L'erreur $\Delta=\Phi-\Theta$ vérifie $\Delta(p)/\Phi(p)=p(\tau_s p+1)/(\tau_s p^2+p+K_i)$.
+La boucle est de type 1 : erreur nulle pour un échelon de position de la source ; pour une rampe de vitesse $\dot\varphi$, l'erreur de traînage vaut $\dot\varphi/K_i$.
+Avec la zone morte, l'erreur statique résiduelle est bornée par $\delta_{dz}=e_{dz}/g(I)$ : $\simeq0{,}27\dg$ à $I=1$ (et $0{,}5\dg$ à $I=0{,}1$).
+
+\paragraph{Effet des perturbations.} L'intensité $I$ ne modifie que le gain $g(I)$, donc $K_i$ : la normalisation (\ref{eq:eL}) limite cette variation de gain
+(facteur 3 entre $I=0{,}1$ et $I=3$ au lieu de 30 pour la différence brute), ce qui est vérifié au §\ref{sec:T4}.
+Par ailleurs, l'écrêtage de $e_L\in[-1,1]$ borne la vitesse de consigne à $K_P/T_s=40\dg/\mathrm{s}$ pour $K_P=2\dg$, bien en dessous des $400\dg/\mathrm{s}$ du servo :
+la limite de vitesse du servo n'est donc jamais atteinte avec ce réglage.
+
+%=====================================================================
+\section{Commande et simulation}
+\subsection{Protocole}
+Les simulations (Python : NumPy, SciPy, Matplotlib) intègrent le modèle non linéaire complet avec un pas de $5$\,ms, la loi échantillonnée à $T_s=50$\,ms, un CAN 10 bits
+et les butées. Les scénarios suivent les essais T1 à T4 du catalogue. Mesures : erreur finale ($|\delta|$ moyenné sur les 3 dernières secondes), temps de réponse $t_{5\%}$
+(dernier instant où $|\theta-\varphi_f|$ dépasse 5\,\% de l'échelon, soit $1\dg$ pour $20\dg$), dépassement en \% de l'échelon.
+
+\subsection{Première simulation : boucle ouverte (sans correcteur)}
+En boucle ouverte, la consigne du servo n'est pas corrigée par la mesure optique. La figure~\ref{fig:bo}(a) donne la réponse du servo seul à un échelon de consigne de $20\dg$ :
+premier ordre, sans dépassement, $t_{95\%}=\olServoT$\,s ($\simeq3\tau_s$). La figure~\ref{fig:bo}(b) montre le défaut du système sans retour : le panneau reste dans sa position initiale
+alors que la source parcourt $40\dg\to130\dg$, avec une erreur qui atteint $\olDayErr\dg$.
+
+\begin{figure}[H]\centering\includegraphics[width=0.98\linewidth]{fig02_boucle_ouverte}
+\caption{Boucle ouverte. (a) Servo seul : premier ordre. (b) Source mobile et panneau fixe : l'erreur croît sans limite (jusqu'à $90\dg$).}\label{fig:bo}\end{figure}
+
+\subsection{Ajout de la commande P : boucle fermée}
+\begin{figure}[H]\centering\includegraphics[width=0.82\linewidth]{fig03_echelon_BO_BF}
+\caption{Échelon optique de $20\dg$ : boucle ouverte (pointillés) et boucle fermée avec $K_P=2\dg$.}\label{fig:ech}\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Indicateur} & \textbf{Boucle ouverte} & \textbf{Boucle fermée} & \textbf{Exigence} \\
+\midrule
+Erreur finale après échelon de $20\dg$ & $20\dg$ & $\clErr\dg$ & $\le5\dg$ \\
+Temps de réponse $t_{5\%}$ & jamais atteint & $\clT$\,s & $\le5$\,s \\
+Dépassement & -- & $\clOS\,\%$ & $\le10\,\%$ (objectif du groupe) \\
+Erreur max. sur la journée accélérée (600 s) & $\olDayErr\dg$ & $\dayErrMax\dg$ & $\le5\dg$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison avant/après commande.}
+\end{table}
+\textbf{Commentaires.} Sans correcteur, l'erreur reste égale à l'écart initial : le panneau ne « sait » pas où est la source. Avec la loi P externe, l'erreur diminue
+de façon quasi exponentielle, atteint la bande de 5\,\% en $\clT$\,s (largement sous les 5\,s demandées) puis se fige à $\clErr\dg$, valeur imposée par la zone morte ($e_{dz}/g\simeq0{,}27\dg$).
+La consigne $\theta_c$ évolue par paliers (échantillonnage) et le servo la suit avec un léger retard.
+
+\subsection{Choix du gain $K_P$}\label{sec:choixKp}
+\begin{figure}[H]\centering
+\includegraphics[width=0.98\linewidth]{fig04_balayage_Kp}\\[2pt]
+\includegraphics[width=0.60\linewidth]{fig05_effet_Kp}
+\caption{Balayage de $K_P$ : temps de réponse, dépassement (simulation et modèle du 2\textsuperscript{e} ordre) et amortissement ; réponses pour quatre valeurs de $K_P$.}\label{fig:kp}\end{figure}
+\begin{table}[H]\centering\small
+\input{gen/tab_sweep.tex}
+\caption{Balayage du gain (échelon de $20\dg$, $I=1$). Ligne grisée : valeur retenue.}
+\end{table}
+\textbf{Justification.} Un gain faible ($K_P\le0{,}5$) est trop lent ($t_{5\%}=4{,}6$\,s pour $0{,}5$ : à la limite des 5\,s). Au-delà de $K_P\approx2$, le temps de réponse cesse de s'améliorer
+et le dépassement augmente (15\,\% à $K_P=4$, 34\,\% à $8$). Le modèle du second ordre prédit correctement la tendance mais sous-estime le dépassement car il néglige le filtre ($\valOsSim\,\%$ simulé
+contre $0\,\%$ prédit pour un petit échelon à $K_P=2$) ; le modèle du 3\textsuperscript{e} ordre donne $\valOsThree\,\%$ (figure~\ref{fig:val}). On retient donc $K_P=2\dg$ :
+$t_{5\%}=\clT$\,s (5 fois sous la cible) et un dépassement de $\clOS\,\%$. Ce choix laisse aussi une marge de stabilité confortable : des oscillations entretenues n'apparaissent
+en simulation qu'à partir de $K_P\approx32\dg$.
+
+\subsection{Essais du catalogue}
+\paragraph{T1 -- trois directions.} Le panneau part de $90\dg$ ; la source est fixée à $40\dg$, $85\dg$ puis $130\dg$.
+\begin{figure}[H]\centering\includegraphics[width=0.62\linewidth]{fig06_T1_trois_directions}\caption{T1 : convergence vers les trois directions.}\end{figure}
+\begin{table}[H]\centering\small
+\input{gen/tab_T1.tex}
+\caption{T1 : l'erreur finale est inférieure à $0{,}3\dg$ ($\le5\dg$ exigés).}
+\end{table}
+
+\paragraph{T2 -- échelon optique de $20\dg$.} Voir figure~\ref{fig:ech} : $t_{5\%}=\clT$\,s, dépassement $\clOS\,\%$.
+
+\paragraph{Journée accélérée.} La source passe de $40\dg$ à $130\dg$ en 600\,s (loi en cosinus ; vitesse maximale $\dayPhiDot\dg$/s). L'erreur reste inférieure à $\dayErrMax\dg$
+(écart quadratique moyen $\dayErrRms\dg$), alors que la boucle ouverte atteint $\olDayErr\dg$. L'erreur de traînage théorique $\dot\varphi_{\max}/K_i=\dayLag\dg$ est négligeable devant la zone morte.
+\begin{figure}[H]\centering\includegraphics[width=0.74\linewidth]{fig09_journee_BO_BF}\caption{Suivi d'une source lente : boucle ouverte et boucle fermée.}\end{figure}
+
+\paragraph{T3 -- saturation.}\label{sec:T3} Lorsque la source sort du domaine ($10\dg$ ou $170\dg$), le panneau s'arrête sur les butées ($20\dg$ et $160\dg$) sans les franchir.
+Pour tester l'anti-emballement, la source reste à $170\dg$ pendant 20\,s puis revient à $110\dg$. Avec écrêtage de la mémoire de consigne, le panneau repart après $\tThreeAw$\,s ;
+sans écrêtage, la mémoire s'est « emballée » au-delà de $160\dg$ et le retour est retardé de $\tThreeNoAw$\,s.
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{fig07_T3_saturation}\caption{T3 : butées et anti-emballement.}\end{figure}
+
+\paragraph{T4 -- variation de l'intensité totale.}\label{sec:T4} La figure~\ref{fig:t4} applique une chute d'intensité ($I:1\to0{,}12$) puis un échelon de $20\dg$.
+Avec $e_L$ normalisée, le panneau rattrape la source en un temps comparable ; avec la différence brute, le gain chute en proportion de $I$ et la réponse est nettement plus lente.
+\begin{figure}[H]\centering\includegraphics[width=0.78\linewidth]{fig08_T4_intensite}\caption{T4 : normalisation et variation d'intensité.}\label{fig:t4}\end{figure}
+\begin{table}[H]\centering\small
+\input{gen/tab_T4.tex}
+\caption{Échelon de $20\dg$ à intensité constante $I$. Normalisée : $t_{5\%}$ entre $0{,}86$ et $2{,}1$\,s et dépassement $\le3{,}2\,\%$ sur toute la plage. Brute : réponse très lente à faible $I$ (jamais dans la bande de 5\,\%) et dépassement jusqu'à $30\,\%$ à forte intensité.}
+\end{table}
+
+\subsection{Pourquoi une loi incrémentale ? (P absolu contre P incrémental)}\label{sec:abs}
+Une loi proportionnelle « absolue » $\theta_c=\theta_0+K_P\bar e$ (position proportionnelle à l'erreur optique) a une erreur statique : l'équilibre exige $\bar e\neq0$ pour maintenir $\theta\neq\theta_0$.
+\begin{table}[H]\centering\small
+\input{gen/tab_abs.tex}
+\caption{La forme absolue ne respecte pas l'exigence de $5\dg$ pour $40\dg$ et $130\dg$, même avec un gain élevé ; la forme incrémentale la respecte avec une large marge.}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.6\linewidth]{fig10_P_absolu_vs_incremental}\caption{Source à $130\dg$ : P incrémental contre P absolu.}\end{figure}
+
+\subsection{Bruit de mesure et zone morte}
+Avec un bruit gaussien de $\sigma=0{,}02$ sur chaque LDR, sans zone morte le servo bouge en permanence ; la zone morte $e_{dz}=0{,}02$ réduit ce mouvement d'un facteur proche de 20 pour une erreur résiduelle d'environ $0{,}09\dg$ (max.).
+Une zone morte trop grande ($0{,}05$) immobilise le servo mais laisse une erreur plus grande ($0{,}2\dg$) : $0{,}02$ est un bon compromis.
+\begin{table}[H]\centering\small
+\input{gen/tab_noise.tex}
+\caption{Effet de la zone morte en présence de bruit (source fixe à $85\dg$, 50\,s après transitoire).}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.92\linewidth]{fig11_bruit_zone_morte}\caption{Bruit de mesure : zone morte contre mouvement du servo.}\end{figure}
+
+\subsection{Validation du modèle linéaire}
+Pour un petit échelon de $2\dg$ (zone morte nulle), la simulation non linéaire est comparée aux modèles linéaires (figure~\ref{fig:val}) :
+l'écart quadratique moyen est de $\valRmsTwo\,\%$ de l'échelon pour le modèle réduit et de $\valRmsThree\,\%$ pour le modèle du 3\textsuperscript{e} ordre, qui reproduit mieux le dépassement
+($\valOsThree\,\%$ contre $\valOsSim\,\%$ simulé). Le modèle réduit suffit pour dimensionner $K_P$ ; le 3\textsuperscript{e} ordre pour estimer le dépassement.
+\begin{figure}[H]\centering\includegraphics[width=0.62\linewidth]{fig12_validation_lineaire}\caption{Simulation non linéaire et modèles linéaires.}\label{fig:val}\end{figure}
+

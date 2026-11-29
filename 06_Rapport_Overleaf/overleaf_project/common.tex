@@ -1,0 +1,46 @@
+% Préambule commun aux deux remises (compatible Overleaf : pdfLaTeX + BibTeX)
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\IfFileExists{frenchb.ldf}{\usepackage[french]{babel}}{%
+  \usepackage[english]{babel}\addto\captionsenglish{\renewcommand{\figurename}{Figure}%
+  \renewcommand{\tablename}{Tableau}\renewcommand{\contentsname}{Table des matières}%
+  \renewcommand{\refname}{Références}}}
+\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx,xcolor,booktabs,array,colortbl,multirow,enumitem}
+\usepackage{caption,subcaption,float,longtable}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathmorphing,backgrounds,fit}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\graphicspath{{figures/}}
+\definecolor{hl}{RGB}{225,238,250}
+\definecolor{accent}{RGB}{0,92,150}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=2pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\dg}{^{\circ}}
+\newcommand{\membreA}{Yousr HAJLEOUI}
+\newcommand{\membreB}{Rabeb LTAIF}
+\newcommand{\groupeinfo}{1GII -- Groupe 1}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small ENET'Com -- 1GII -- Mini-projet d'automatique}
+\fancyhead[R]{\small Sujet 14 : Suiveur solaire à un axe}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\titleblock}[2]{%
+  \begin{center}
+  {\color{accent}\rule{\linewidth}{1.2pt}}\\[6pt]
+  {\Large\bfseries #1}\\[3pt]
+  {\large\bfseries\color{accent} Sujet 14 -- Suiveur solaire automatique à un axe}\\[3pt]
+  {\normalsize #2}\\[4pt]
+  {\color{accent}\rule{\linewidth}{1.2pt}}
+  \end{center}
+  \begin{center}\small
+  \begin{tabular}{@{}ll@{}}
+  \textbf{Groupe :} & \groupeinfo \\
+  \textbf{Membres :} & \membreA \; et \; \membreB \\
+  \textbf{Encadrante :} & Ferdaws MASMOUDI
+  \end{tabular}
+  \end{center}}

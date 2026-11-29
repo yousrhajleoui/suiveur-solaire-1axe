@@ -1,0 +1,28 @@
+\input{common.tex}
+\input{gen/numbers.tex}
+\input{gen/val_numbers.tex}
+\begin{document}
+\titleblock{Dossier de préfabrication}{Conception virtuelle : CAO, schéma électrique, nomenclature, assemblage}
+\tableofcontents
+\section{Objet du dossier}
+Ce dossier permet de préparer la fabrication du suiveur solaire à un axe \emph{sur documents} : aucun prototype physique n'est construit et aucun composant n'est commandé.
+Il regroupe les pièces mécaniques et leurs plans cotés, l'architecture électrique avec les protections, la nomenclature (BOM), la procédure d'assemblage, les points de sécurité et les essais de réception.
+Les performances de commande qui dimensionnent le mécanisme (plage $[20\dg,160\dg]$, rapidité $\clT$\,s pour $20\dg$) sont établies dans le rapport final (\texttt{03\_Rapport\_final.pdf}).
+\textbf{Sources déposées :} \texttt{cad/} (modèle paramétrique, macro FreeCAD, script Blender, OBJ, plans), \texttt{electronics/} (schéma \texttt{.drawio}, netlist, BOM \texttt{.csv}/\texttt{.xlsx}, vérifications), \texttt{video/} (animation de $\theta(t)$).
+Les rendus sont issus du modèle paramétrique et ne remplacent pas un modèle FreeCAD natif : la macro \texttt{cad/out/suiveur\_freecad.FCMacro} est fournie pour le générer (non testée par l'auteur).
+\section{Conception virtuelle}
+\input{part_prefab.tex}
+\section{Nomenclature complète (BOM)}
+Les prix sont des \textbf{estimations non vérifiées} ; les fiches sont citées dans la bibliographie.
+{\scriptsize\input{gen/val_tab_bom.tex}}
+\section{Liste de contrôle avant fabrication}
+\begin{itemize}
+\item Vérifier sur les fiches : résistance de la GL5528 à $10$\,lux, courant de blocage et couple du SG90, brochage de la carte.
+\item Contrôler les angles de montage des goujons de butée par rapport aux angles de la CAO ($\alphaBasse\dg$ et $\alphaHaute\dg$).
+\item Générer le modèle FreeCAD par la macro, vérifier les cotes et la vue éclatée, exporter les plans.
+\item Recontrôler la netlist (\texttt{electronics/netlist.csv}) dans KiCad ou diagrams.net, puis le câblage avec une vue Fritzing si souhaité.
+\end{itemize}
+\bibliographystyle{unsrtnat}
+\nocite{sg90datasheet,gl5528datasheet,nano_datasheet,catalogue2026}
+\bibliography{references}
+\end{document}

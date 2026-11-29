@@ -1,0 +1,87 @@
+% Schémas TikZ partagés par les deux remises
+\tikzset{blk/.style={draw=accent,rounded corners=2pt,minimum height=1.05cm,minimum width=2.3cm,align=center,font=\scriptsize,fill=hl},
+        sm/.style={draw,circle,inner sep=1pt,minimum size=5mm,font=\scriptsize},
+        lbl/.style={font=\scriptsize,inner sep=1.5pt}}
+
+% -- schéma physique du système --------------------------------------------
+\newcommand{\figSysteme}{%
+\begin{tikzpicture}[>=Stealth,scale=1.0]
+  \def\th{72}\def\ph{104}
+  \fill[gray!35] (-2,-0.95) rectangle (2,-0.65);
+  \fill[gray!65] (-0.28,-0.65) rectangle (0.28,0);
+  \draw[dashed,gray] (-2.3,0) -- (2.3,0);
+  % panneau (normale à l'angle \th)
+  \begin{scope}[rotate around={\th-90:(0,0)}]
+    \fill[blue!55!black] (-1.35,0) rectangle (1.35,0.13);
+    \fill[orange!80!black] (-0.75,0.13) rectangle (-0.45,0.22); % LDR gauche
+    \fill[orange!80!black] ( 0.45,0.13) rectangle ( 0.75,0.22); % LDR droite
+    \fill[gray!70] (-0.025,0.13) rectangle (0.025,0.62);         % cloison
+    \node[lbl,orange!60!black] at (-1.05,0.45) {LDR$_g$};
+    \node[lbl,orange!60!black] at ( 1.05,0.45) {LDR$_d$};
+  \end{scope}
+  \fill[white,draw=black] (0,0) circle (0.13);
+  \node[lbl,anchor=east] at (-0.38,-0.4) {servo (axe)};
+  % source
+  \coordinate (S) at ({3.9*cos(\ph)},{3.9*sin(\ph)});
+  \fill[yellow!85!orange,draw=orange!80!black] (S) circle (0.3);
+  \foreach \a in {0,45,...,315} \draw[orange!80!black] ($(S)+(\a:0.38)$) -- ($(S)+(\a:0.52)$);
+  \draw[->,orange!80!black,thick] ({3.4*cos(\ph)+0.12},{3.4*sin(\ph)-0.05}) -- ({1.45*cos(\ph)},{1.45*sin(\ph)});
+  \draw[->,orange!80!black,thick] ({3.4*cos(\ph)-0.55},{3.4*sin(\ph)-0.05}) -- ({1.45*cos(\ph)-0.55},{1.45*sin(\ph)-0.05});
+  \node[lbl,orange!60!black,anchor=south] at ($(S)+(0,0.6)$) {source lumineuse};
+  % angles
+  \draw[blue!50!black] (1.0,0) arc (0:\th:1.0); \node[lbl,blue!50!black] at ({1.2*cos(\th/2)+0.12},{1.2*sin(\th/2)-0.12}) {$\theta$};
+  \draw[orange!70!black] (1.9,0) arc (0:\ph:1.9); \node[lbl,orange!60!black] at ({2.15*cos(22)},{2.15*sin(22)}) {$\varphi$};
+  \draw[->,blue!50!black] (0,0) -- ({2.45*cos(\th)},{2.45*sin(\th)}); \node[lbl,blue!50!black,anchor=west] at ({2.3*cos(\th)+0.05},{2.45*sin(\th)+0.15}) {normale};
+  \node[lbl] at (-2.0,-1.3) {$\delta=\varphi-\theta$ : désalignement};
+  % chaîne électronique
+  \node[blk,minimum width=1.9cm] (adc) at (5.4,1.9) {2 ponts diviseurs\\+ CAN};
+  \node[blk,minimum width=1.9cm,below=7mm of adc] (mcu) {Microcontrôleur\\$e_L$, loi $P$};
+  \node[blk,minimum width=1.9cm,below=7mm of mcu] (pwm) {PWM $\to$ servo\\(alim. 5--6\,V séparée)};
+  \draw[->] (adc) -- (mcu); \draw[->] (mcu) -- (pwm);
+  \node[lbl,above=1pt of adc] {signaux des LDR};
+  \node[lbl,below=1pt of pwm] {vers l'axe du panneau};
+\end{tikzpicture}}
+
+% -- schéma-blocs non linéaire ------------------------------------------------
+\newcommand{\figBlocs}{%
+\begin{tikzpicture}[>=Stealth,node distance=7mm]
+  \node (phi) {$\varphi$};
+  \node[sm,right=5mm of phi] (s1) {};
+  \node[blk,right=8mm of s1,minimum width=2.9cm] (opt) {Optique : 2 LDR + cloison\\$L_g,L_d \to e_L(\delta,I)$};
+  \node[blk,right=of opt,minimum width=2.4cm] (can) {CAN 10 bits\\+ normalisation};
+  \node[blk,right=of can,minimum width=1.9cm] (fil) {Filtre\\$\tau_f$};
+  \node[blk,below=14mm of fil,minimum width=1.9cm] (dz) {Zone morte\\$e_{dz}$};
+  \node[blk,left=of dz,minimum width=4.5cm] (ctl) {Loi incrémentale et saturation\\$\theta_c[k]=\mathrm{sat}\big(\theta_c[k{-}1]+K_P\,\bar e[k]\big)$};
+  \node[blk,left=of ctl,minimum width=2.9cm] (srv) {Servo : $\dfrac{1}{\tau_s p+1}$\\+ vitesse max + butées};
+  \coordinate (thc) at (s1 |- srv);
+  \draw[->] (phi) -- (s1);
+  \draw[->] (s1) -- (opt) node[pos=.5,above,lbl]{$\delta$};
+  \draw[->] (opt) -- (can) node[pos=.5,above,lbl]{$L_g,L_d$};
+  \draw[->] (can) -- (fil) node[pos=.5,above,lbl]{$e_L$};
+  \draw[->] (fil) -- (dz) node[pos=.5,right,lbl]{$e_f$};
+  \draw[->] (dz) -- (ctl) node[pos=.5,above,lbl]{$\bar e$};
+  \draw[->] (ctl) -- (srv) node[pos=.5,above,lbl]{$\theta_c$};
+  \draw[->] (srv) -- (thc) node[pos=.55,above,lbl]{$\theta$};
+  \draw[->] (thc) -- (s1) node[pos=.72,left,lbl]{$-$};
+  \node[lbl,above=2pt of s1,xshift=-3pt]{$+$};
+  \node[lbl,above=4mm of opt] (I) {intensité $I(t)$ (perturbation)}; \draw[->] (I) -- (opt);
+  \node[lbl,above=4mm of can] (n) {bruit de mesure}; \draw[->] (n) -- (can);
+\end{tikzpicture}}
+
+% -- schéma-blocs linéarisé ---------------------------------------------------
+\newcommand{\figBlocsLin}{%
+\begin{tikzpicture}[>=Stealth,node distance=8mm]
+  \node (phi) {$\Phi(p)$};
+  \node[sm,right=6mm of phi] (s1) {};
+  \node[blk,right=of s1,minimum width=1.5cm] (g) {$g(I)$};
+  \node[blk,right=of g,minimum width=1.9cm] (f) {$\dfrac{1}{\tau_f p+1}$};
+  \node[blk,right=of f,minimum width=1.9cm] (i) {$\dfrac{K_P}{T_s\,p}$};
+  \node[blk,right=of i,minimum width=1.9cm] (s) {$\dfrac{1}{\tau_s p+1}$};
+  \node[right=7mm of s] (th) {$\Theta(p)$};
+  \coordinate (fb) at ($(s)+(1.6,-1.3)$);
+  \draw[->] (phi) -- (s1); \draw[->] (s1) -- (g) node[pos=.5,above,lbl]{$\Delta$};
+  \draw[->] (g) -- (f) node[pos=.5,above,lbl]{$e_L$}; \draw[->] (f) -- (i); \draw[->] (i) -- (s) node[pos=.5,above,lbl]{$\Theta_c$};
+  \draw[->] (s) -- (th);
+  \draw[->] ($(s.east)+(0.55,0)$) |- ($(s1 |- 0,-1.3)$) -- (s1) node[pos=.8,left,lbl]{$-$};
+  \node[lbl,above=2pt of s1,xshift=-3pt]{$+$};
+\end{tikzpicture}}
