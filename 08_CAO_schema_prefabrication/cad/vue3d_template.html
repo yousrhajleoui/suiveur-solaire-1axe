@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suiveur solaire 3D</title>
+<style>
+:root{--bg:#EEF1F6;--panel:#FFFFFF;--ink:#14213D;--soft:#4A5568;--acc:#F2A33A;--line:#CBD3E1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1830;--panel:#1B2745;--ink:#F3F5FA;--soft:#B8C3DA;--line:#33426B}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,Arial,sans-serif}
+#wrap{display:flex;flex-direction:column;height:100%}
+#bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0 8px 0 0}
+select,button{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);color:#14213D;border-color:var(--acc)}
+label{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px}
+#view{position:relative;flex:1;min-height:0}
+#c{width:100%;height:100%;display:block}
+#hud{position:absolute;left:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:14px/1.5 ui-monospace,Consolas,monospace}
+#hud b{color:var(--ink)}
+#hint{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--soft)}
+#msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--soft)}
+</style></head>
+<body><div id="wrap">
+<div id="bar"><h1>Suiveur solaire à un axe – vue 3D</h1>
+<select id="sc" aria-label="Scénario"></select>
+<button id="play" class="on">Pause</button><button id="rst">Recommencer</button>
+<label>Vitesse <select id="spd"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select></label>
+<button id="v1">Vue de côté</button><button id="v2">Vue de face</button><button id="v3">Vue du dessus</button><button id="v4">Vue 3D</button>
+</div>
+<div id="view"><canvas id="c"></canvas>
+<div id="hud"></div><div id="hint">Souris : tourner · molette : zoom · clic droit : déplacer</div>
+<div id="msg">La bibliothèque 3D (three.js) n’a pas pu être chargée : vérifiez la connexion internet.</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const DATA = /*DATA*/null;
+(function(){
+if(typeof THREE==='undefined'||!DATA){document.getElementById('msg').style.display='flex';return;}
+const cv=document.getElementById('c'), view=document.getElementById('view');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(); const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light';
+S.background=new THREE.Color(dark?0x0F1830:0xEEF1F6);
+const cam=new THREE.PerspectiveCamera(40,1,1,2000); const H=DATA.H;
+const ctl=new THREE.OrbitControls(cam,cv); ctl.target.set(0,H*0.7,0); ctl.enableDamping=true;
+function setView(p){cam.position.set(...p);ctl.target.set(0,H*0.7,0);ctl.update();}
+setView([230,170,260]);
+S.add(new THREE.AmbientLight(0xffffff,0.65)); const dl=new THREE.DirectionalLight(0xffffff,0.8); dl.position.set(150,300,200); S.add(dl);
+const grid=new THREE.GridHelper(400,20,dark?0x4A5A85:0xB0BAD0,dark?0x2A3860:0xD3DAE8); grid.position.y=-0.2; S.add(grid);
+// coordonnees modele (x, y axe, z vertical) -> three (X=x, Y=z, Z=-y)
+const pivot=new THREE.Group(); pivot.position.set(0,H,0); const fixed=new THREE.Group(); S.add(fixed); S.add(pivot);
+DATA.parts.forEach(p=>{
+  const g=new THREE.BufferGeometry(); const pos=[]; const idx=[];
+  p.v.forEach(v=>{ const Y=v[2]-(p.moving?H:0); pos.push(v[0],Y,-v[1]); });
+  p.f.forEach(f=>idx.push(f[0],f[1],f[2]));
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:p.color,side:THREE.DoubleSide,flatShading:true,roughness:0.6,metalness:0.1}));
+  (p.moving?pivot:fixed).add(m);
+});
+const sun=new THREE.Mesh(new THREE.SphereGeometry(14,32,16),new THREE.MeshBasicMaterial({color:0xF2A33A})); S.add(sun);
+const rayGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]); const ray=new THREE.Line(rayGeo,new THREE.LineBasicMaterial({color:0xE69F00})); S.add(ray);
+const sc=document.getElementById('sc'); DATA.scenarios.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.name;sc.appendChild(o);});
+let cur=0,t=0,playing=true,speed=1,last=performance.now();
+const hud=document.getElementById('hud');
+function frame(i){
+  const s=DATA.scenarios[cur]; const phi=s.phi[i], th=s.theta[i];
+  pivot.rotation.z=(th-90)*Math.PI/180;
+  const a=phi*Math.PI/180, d=[Math.cos(a),Math.sin(a)], c=[0,H+5];
+  sun.position.set(c[0]+130*d[0],c[1]+130*d[1],0);
+  const pts=[new THREE.Vector3(c[0]+32*d[0],c[1]+32*d[1],0),new THREE.Vector3(c[0]+116*d[0],c[1]+116*d[1],0)]; rayGeo.setFromPoints(pts);
+  hud.innerHTML='t = <b>'+s.t[i].toFixed(1)+' s</b><br>source φ = <b>'+phi.toFixed(1)+'°</b><br>panneau θ = <b>'+th.toFixed(1)+'°</b><br>écart φ−θ = <b>'+(phi-th).toFixed(1)+'°</b>';
+}
+function tick(now){
+  const dt=(now-last)/1000; last=now; const s=DATA.scenarios[cur]; const T=s.t[s.t.length-1];
+  if(playing){t+=dt*speed; if(t>T+1.5)t=0;}
+  const i=Math.max(0,Math.min(s.t.length-1,Math.round(t*25))); frame(i);
+  const w=view.clientWidth,h=view.clientHeight; if(cv.width!==w*R.getPixelRatio()||cv.height!==h*R.getPixelRatio()){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  ctl.update(); R.render(S,cam); requestAnimationFrame(tick);
+}
+sc.onchange=()=>{cur=+sc.value;t=0;};
+const pb=document.getElementById('play'); pb.onclick=()=>{playing=!playing;pb.textContent=playing?'Pause':'Lecture';pb.classList.toggle('on',playing);};
+document.getElementById('rst').onclick=()=>{t=0;};
+document.getElementById('spd').onchange=e=>speed=+e.target.value;
+document.getElementById('v1').onclick=()=>setView([0,H*0.7,330]);
+document.getElementById('v2').onclick=()=>setView([330,H*0.7,0]);
+document.getElementById('v3').onclick=()=>setView([0,360,1]);
+document.getElementById('v4').onclick=()=>setView([230,170,260]);
+requestAnimationFrame(tick);
+})();
+</script></body></html>
