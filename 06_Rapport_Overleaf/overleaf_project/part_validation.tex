@@ -23,7 +23,10 @@ Butées (Saturation) & $20\dg\le\theta\le160\dg$ \\
 \end{table}
 Le noyau de simulation Python (\texttt{src/tracker.py}) est la référence testée (19 tests \texttt{pytest}) ; \texttt{simulink/reference\_python.json} contient ses résultats pour comparaison.
 Hypothèses identiques au modèle de la phase~3 : sources lointaine et ponctuelle, LDR identiques, servo du premier ordre avec saturation en vitesse, pas de frottement ni de vent.
-\textcolor{red}{\textbf{[À compléter par le groupe après exécution sous MATLAB : écart maximal entre les courbes Simulink et Python, et copie d'écran du schéma-blocs.]}}
+Le fichier graphique \texttt{suiveur\_solaire.slx} (modèle Simulink demandé, distinct des scripts textuels \texttt{.m}) est fourni dans \texttt{simulink/} : il contient les $37$ blocs du tableau~\ref{tab:blocs} et se charge avec \texttt{params.m} (chargé automatiquement à l'ouverture). La figure~\ref{fig:schemabloc} montre son schéma-blocs, dessiné à partir de la même description. Le fichier \texttt{.slx} a été généré par un programme (\texttt{make\_slx.py}) sans MATLAB, et \texttt{build\_model.m} reconstruit le même modèle directement sous MATLAB si besoin.
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{fig26_schema_bloc_simulink}
+\caption{Schéma-blocs du modèle Simulink \texttt{suiveur\_solaire.slx} (tracé à partir de sa description ; les liaisons en rouge sont les retours de $\theta$).}\label{fig:schemabloc}\end{figure}
+\textcolor{red}{\textbf{[À compléter par le groupe après exécution sous MATLAB : écart maximal entre les courbes Simulink et Python (\texttt{run\_tests}), et copie d'écran du schéma ouvert dans Simulink.]}}
 
 \subsection{Essais E1 à E5}
 Les cinq essais suivent le support~4 (consigne nominale, deuxième consigne, perturbation, variation des paramètres de $\pm20\,\%$, saturation ou défaut). Le critère commun est celui du catalogue :
