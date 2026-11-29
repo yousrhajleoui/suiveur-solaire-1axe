@@ -1,4 +1,4 @@
-# Sujet 14 : Suiveur solaire automatique à un axe — ENET'Com 1GII, groupe 1
+# Sujet: Suiveur solaire automatique à un axe — ENET'Com 1GII, groupe 1
 
 Yousr HAJLEOUI, Rabeb LTAIF — encadrante : Ferdaws MASMOUDI.
 Deux LDR séparées par une cloison, servo SG90, loi P incrémentale (KP = 2°, Ts = 0,05 s).
