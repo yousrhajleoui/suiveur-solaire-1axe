@@ -1,0 +1,14 @@
+<mxfile host="app.diagrams.net"><diagram name="Systeme" id="s14"><mxGraphModel dx="800" dy="500" grid="1" gridSize="10" page="1" pageWidth="1100" pageHeight="500"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="a" value="Source lumineuse (phi)" style="ellipse;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="20" y="40" width="140" height="60" as="geometry"/></mxCell>
+<mxCell id="b" value="2 LDR + cloison (e_L)" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="220" y="40" width="140" height="60" as="geometry"/></mxCell>
+<mxCell id="c" value="Ponts diviseurs + CAN" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="420" y="40" width="140" height="60" as="geometry"/></mxCell>
+<mxCell id="d" value="Microcontroleur : filtre, zone morte, loi P" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="620" y="40" width="160" height="60" as="geometry"/></mxCell>
+<mxCell id="e" value="Servo 5-6 V (PWM, alim. separee)" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="620" y="200" width="160" height="60" as="geometry"/></mxCell>
+<mxCell id="f" value="Panneau orientable (theta, butees 20-160)" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1"><mxGeometry x="220" y="200" width="160" height="60" as="geometry"/></mxCell>
+<mxCell id="g1" style="endArrow=classic;" edge="1" parent="1" source="a" target="b"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="g2" style="endArrow=classic;" edge="1" parent="1" source="b" target="c"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="g3" style="endArrow=classic;" edge="1" parent="1" source="c" target="d"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="g4" style="endArrow=classic;" edge="1" parent="1" source="d" target="e"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="g5" style="endArrow=classic;" edge="1" parent="1" source="e" target="f"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="g6" value="nouvelle erreur optique" style="endArrow=classic;dashed=1;" edge="1" parent="1" source="f" target="b"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>
