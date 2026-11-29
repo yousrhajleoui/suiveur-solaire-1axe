@@ -1,0 +1,46 @@
+# -*- coding: utf-8 -*-
+# Macro FreeCAD generee par cad/export.py : assemble les 16 pieces du suiveur solaire (mm).
+# NON EXECUTEE par l'auteur (FreeCAD absent de l'environnement de generation) : a tester par le groupe.
+import FreeCAD as App, Part
+from FreeCAD import Vector as V, Placement, Rotation
+H = 75.0
+THETA = 90.0   # angle du panneau [deg] : modifier pour tester 20 ... 160
+doc = App.newDocument("SuiveurSolaire")
+def box(n, c, s, mov):
+    o = doc.addObject("Part::Feature", n); o.Shape = Part.makeBox(s[0], s[1], s[2], V(c[0]-s[0]/2, c[1]-s[1]/2, c[2]-s[2]/2)); return o
+def cyl(n, c, r, L, axis, mov):
+    d = {"x": V(1,0,0), "y": V(0,1,0), "z": V(0,0,1)}[axis]
+    o = doc.addObject("Part::Feature", n); o.Shape = Part.makeCylinder(r, L, V(c[0],c[1],c[2]) - d*(L/2), d); return o
+moving = []
+o = box("Socle", (0, 0, -3), (100, 150, 6), False)
+o = box("Montant_py_servo", (0, 45, 52.5), (56, 8, 105.0), False)
+o = box("Montant_my_palier", (0, -45, 52.5), (56, 8, 105.0), False)
+o = box("Servo_SG90", (5.35, 60.35, 75.0), (22.5, 22.7, 12.2), False)
+o = cyl("Palier_bronze", (0, -45, 75.0), 5.0, 8.0, "y", False)
+o = cyl("Butee_basse", (np.float64(19.925407529858827), -52.0, np.float64(76.72572731595845)), 2.0, 6.0, "y", False)
+o = cyl("Butee_haute", (np.float64(-19.923893961835), -52.0, np.float64(76.74311485495214)), 2.0, 6.0, "y", False)
+o = box("Panneau", (0, 0, 80.0), (100, 70, 4), True)
+moving.append(o)
+o = box("Bloc_dextremite_py", (0, 37, 75.5), (12, 4, 13), True)
+moving.append(o)
+o = box("Bloc_dextremite_my", (0, -37, 75.5), (12, 4, 13), True)
+moving.append(o)
+o = box("Cloison", (0, 0, 94.5), (3, 40, 25), True)
+moving.append(o)
+o = cyl("LDR_droite", (7.0, 0, 83.5), 2.6, 3.0, "z", True)
+moving.append(o)
+o = cyl("LDR_gauche", (-7.0, 0, 83.5), 2.6, 3.0, "z", True)
+moving.append(o)
+o = cyl("Cor_de_servo", (0, 39.75, 75.0), 10.0, 1.5, "y", True)
+moving.append(o)
+o = cyl("Axe_passif", (0, -47.0, 75.0), 3.0, 16.0, "y", True)
+moving.append(o)
+o = box("Patte_de_butee", (0, -50.5, 85.0), (4, 2.0, 20), True)
+moving.append(o)
+# rotation du groupe mobile autour de l'axe y passant par (0, 0, H) : angle (THETA - 90) deg
+for o in moving:
+    o.Placement = Placement(V(0,0,0), Rotation(V(0,1,0), -(THETA - 90.0)), V(0,0,H))   # rotation autour du centre (0,0,H)
+doc.recompute()
+# export de l'assemblage (a decommenter) :
+# import Mesh; Mesh.export([o for o in doc.Objects], "suiveur_solaire.stl")
+# Part.export([o for o in doc.Objects], "suiveur_solaire.step")

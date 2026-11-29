@@ -1,0 +1,17 @@
+no,piece,type,mobile,dimensions_mm,materiau_ou_reference
+1,Socle,box,non,100x150x6,Aluminium 6 mm
+2,Montant +y (servo),box,non,56x8x105,Aluminium 3 mm plie / PLA 8 mm
+3,Montant -y (palier),box,non,56x8x105,Aluminium 3 mm plie / PLA 8 mm
+4,Servo SG90,box,non,22.5x22.7x12.2,Servo SG90 (axe de sortie selon -y)
+5,Palier bronze,cyl,non,Ø10 x 8 (axe y),Bague bronze fritte 6x10x8
+6,Butee basse,cyl,non,Ø4 x 6 (axe y),Goujon acier Ø4
+7,Butee haute,cyl,non,Ø4 x 6 (axe y),Goujon acier Ø4
+8,Panneau,box,oui,100x70x4,Cellule/plaque 100x70x4 (m <= 80 g)
+9,Bloc d'extremite +y,box,oui,12x4x13,Aluminium / PLA
+10,Bloc d'extremite -y,box,oui,12x4x13,Aluminium / PLA
+11,Cloison,box,oui,3x40x25,PLA noir mat 3 mm
+12,LDR droite,cyl,oui,Ø5.2 x 3 (axe z),"LDR GL5528 Ø5,2"
+13,LDR gauche,cyl,oui,Ø5.2 x 3 (axe z),"LDR GL5528 Ø5,2"
+14,Cor de servo,cyl,oui,Ø20 x 1.5 (axe y),Palonnier SG90
+15,Axe passif,cyl,oui,Ø6 x 16 (axe y),"Acier Ø6 h6, L=16"
+16,Patte de butee,box,oui,4x2x20,Acier 2 mm
